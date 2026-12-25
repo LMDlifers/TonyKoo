@@ -56,9 +56,18 @@ const open = async ({ night = false, width = 1440, height = 900, motion = false,
 const buttons = (p) => p.locator("#btns button").allTextContents();
 const bars = (p) => p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#bars [data-k]")].map((r) => [r.dataset.k, [Number(getComputedStyle(r.querySelector("i")).getPropertyValue("--v")), r.querySelector(".v").textContent.trim()]])));
 const expected = (days, plus = "") => Object.fromEntries(Object.entries(days).map(([k, v]) => [k, [v, `${v}${plus} days`]]));
-const sql = (p) => p.locator("#sql").evaluate((el) => [el.textContent, el.querySelector("mark")?.textContent]);
+// The query, its highlight and its opacity once any fade has finished.
+const sql = (p) => p.locator("#sql").evaluate(async (el) => { await Promise.all(el.getAnimations().map((a) => a.finished)); return [el.textContent, el.querySelector("mark")?.textContent, getComputedStyle(el).opacity]; });
+const shown = (run) => [run.sql, run.mark, "1"];
+const current = (p) => p.locator('#steps [aria-current="step"]').allTextContents();
 const message = (p, text) => p.locator("#msg").filter({ hasText: text }).waitFor({ timeout: 5000 });
-const FIRST_PAUSE = "South looks fastest, but check this first.";
+// The demo's sentences in full, with the numbers written out, so a wrong template or a wrong figure shows.
+const FIRST_PAUSE = "South looks fastest, but check this first. I left out 57 patients who are still waiting, and 37 of them are at South.";
+const APPROVED = "Delivered with its warning attached: South is fastest at 30 days, not counting 57 patients still waiting.";
+const SENT_BACK = "You were right to send it back. South goes from fastest to slowest: at least 54 days. North is fastest at 36 or more.";
+const DELIVERED = "Delivered, with your correction on record. North is fastest at 36 days or more. South is slowest.";
+
+const REAL_TIME = "The bars run in real time.";
 
 const checks = {
   async structure() {
@@ -94,25 +103,37 @@ const checks = {
     assert.equal(await p.locator("#msg").getAttribute("aria-live"), "polite", "the message is announced");
     assert.equal(await p.evaluate(() => document.activeElement === document.body), true, "the opening replay does not take focus");
     assert.deepEqual(await buttons(p), ["Send it back", "Approve"], "two choices");
-    await choose("Approve", "Delivered with its warning attached");
-    await choose("Send it back instead", "You were right to send it back");
+    assert.deepEqual(await sql(p), shown(demo.first), "the SQL has faded in");
+    assert.deepEqual(await current(p), ["Stopped for review"], "the step it is on is marked for screen readers");
+    await choose("Approve", APPROVED);
+    assert.deepEqual(await current(p), [], "no step is current once it is delivered");
+    await choose("Send it back instead", SENT_BACK);
     assert.equal((await bars(p)).South[1], "54+ days", "South after everyone is counted");
-    await choose("Approve", "Delivered, with your correction on record");
+    assert.deepEqual(await sql(p), shown(demo.rerun), "the new SQL has faded in");
+    await choose("Approve", DELIVERED);
     await choose("Start over", FIRST_PAUSE);
     assert.deepEqual(await buttons(p), ["Send it back", "Approve"], "back at the first pause");
-    await choose("Send it back", "You were right to send it back");
+    await choose("Send it back", SENT_BACK);
   },
 
   async "demo numbers"() {
     const p = await open();
-    assert.deepEqual(await bars(p), expected(demo.first.days), "first bars");
-    assert.deepEqual(await sql(p), [demo.first.sql, demo.first.mark], "first SQL and its highlight");
-    const text = await p.locator("#demo").textContent();
-    for (const part of [`Ran it on ${demo.total} referrals`, `I left out ${demo.open.total} patients who are still waiting, and ${demo.open.South} of them are at South.`]) assert.ok(text.includes(part), `"${part}" is shown`);
-    await p.locator("#btns button", { hasText: "Send it back" }).click();
-    await message(p, "You were right to send it back");
+    const firstPause = async (when) => {
+      await message(p, FIRST_PAUSE);
+      assert.deepEqual(await bars(p), expected(demo.first.days), `first bars, ${when}`);
+      assert.deepEqual(await sql(p), shown(demo.first), `first SQL and its highlight, ${when}`);
+    };
+    const click = (label) => p.locator("#btns button", { hasText: label }).click();
+    await firstPause("on load");
+    assert.ok(await p.getByText("Ran it on 412 referrals", { exact: true }).isVisible(), "the number of referrals");
+    await click("Send it back");
+    await message(p, SENT_BACK);
     assert.deepEqual(await bars(p), expected(demo.rerun.days, "+"), "rerun bars");
-    assert.deepEqual(await sql(p), [demo.rerun.sql, demo.rerun.mark], "rerun SQL and its highlight");
+    assert.deepEqual(await sql(p), shown(demo.rerun), "rerun SQL and its highlight");
+    await click("Approve");
+    await message(p, DELIVERED);
+    await click("Start over");
+    await firstPause("after Start over");
   },
 
   async "one rerun"() {
@@ -151,13 +172,17 @@ const checks = {
     await again.scrollIntoViewIfNeeded();
     await label("Stop");
     assert.equal(await p.evaluate(() => __running("#race")), 2, "both bars run");
+    assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll("#race i")].map((i) => i.getAnimations()[0].effect.getTiming().duration)), [6090, 860], "each bar takes the time written beside it");
+    assert.ok(await p.getByText(REAL_TIME).isVisible(), "the page says the bars run in real time");
     await again.click();
     await label("Run it again");
     assert.equal(await p.evaluate(() => __running("#race")), 0, "Stop stops the bars");
     assert.deepEqual(await widths(), [100, 14], "stopped bars rest at full length");
+    const started = Date.now();
     await again.click();
     await label("Stop");
-    await label("Run it again"); // left alone, the slow bar ends after 6.09s
+    await label("Run it again");
+    assert.ok(Date.now() - started >= 6090, `left alone, the run ends with the slow bar (ended after ${Date.now() - started}ms)`);
     assert.equal(await p.evaluate(() => __running("#race")), 0, "the bars end by themselves");
   },
 
@@ -165,13 +190,15 @@ const checks = {
     const cases = { "JavaScript off": { javaScriptEnabled: false }, "agent-demo.mjs blocked": { before: (page) => page.route("**/agent-demo.mjs", (r) => r.abort()) } };
     await Promise.all(Object.entries(cases).map(async ([name, opts]) => {
       const p = await open({ motion: true, ...opts });
-      for (const text of ["Which clinic treats patients fastest after a referral?", FIRST_PAUSE, `I left out ${demo.open.total} patients`]) assert.ok(await p.locator("#demo").getByText(text).isVisible(), `${name}: "${text}" is visible`);
+      for (const text of ["Which clinic treats patients fastest after a referral?", FIRST_PAUSE]) assert.ok(await p.locator("#demo").getByText(text).isVisible(), `${name}: "${text}" is visible`);
       assert.ok(await p.locator("#sql").isVisible(), `${name}: the SQL is visible`);
-      assert.deepEqual(await sql(p), [demo.first.sql, demo.first.mark], `${name}: the SQL`);
+      assert.deepEqual(await sql(p), shown(demo.first), `${name}: the SQL`);
+      assert.deepEqual(await current(p), ["Stopped for review"], `${name}: the current step is marked`);
       assert.deepEqual(await bars(p), expected(demo.first.days), `${name}: the bars`);
       assert.ok((await p.locator("#bars i").evaluateAll((els) => els.map((i) => i.getBoundingClientRect().width))).every((w) => w > 20), `${name}: the bars have length`);
       assert.deepEqual(await buttons(p), [], `${name}: no buttons that do nothing`);
       assert.equal(await p.locator("#again").isVisible(), false, `${name}: no dead race button`);
+      assert.equal(await p.getByText(REAL_TIME).isVisible(), false, `${name}: the bars are still, so nothing says they run`);
     }));
   },
 
@@ -180,6 +207,7 @@ const checks = {
     assert.deepEqual(await buttons(p), ["Send it back", "Approve"], "the paused state shows at once");
     const r = await p.evaluate(() => ({ moving: document.getAnimations().filter((a) => a.playState === "running" && a.timeline === document.timeline).length, bars: [...document.querySelectorAll("#bars i")].map((i) => Math.round(58 * i.getBoundingClientRect().width / i.parentElement.getBoundingClientRect().width)), race: [...document.querySelectorAll("#race i")].map((i) => Math.round(100 * i.getBoundingClientRect().width / i.parentElement.getBoundingClientRect().width)) }));
     assert.deepEqual(r, { moving: 0, bars: Object.values(demo.first.days), race: [100, 14] }, "nothing moves and every bar is at its final length");
+    assert.equal(await p.getByText(REAL_TIME).isVisible(), false, "the race bars are still, so nothing says they run");
   },
 
   async layout() {
@@ -187,10 +215,12 @@ const checks = {
       const p = await open({ width, height });
       const r = await p.evaluate(() => {
         const box = document.getElementById("sql");
-        return { sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth, tall: document.documentElement.scrollHeight, choices: [...document.querySelectorAll("#btns button")].map((b) => b.getBoundingClientRect()).every((b) => b.top >= 0 && b.bottom <= innerHeight), sql: { scrolls: box.scrollWidth > box.clientWidth, overflow: getComputedStyle(box).overflowX, tab: box.tabIndex, page: box.getBoundingClientRect().right <= innerWidth } };
+        return { sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth, tall: document.documentElement.scrollHeight, choices: [...document.querySelectorAll("#btns button")].map((b) => b.getBoundingClientRect()).every((b) => b.top >= 0 && b.bottom <= innerHeight), cut: (({ left, right }) => [...document.querySelectorAll("#btns button")].filter((b) => { const r = b.getBoundingClientRect(); return r.left < left || r.right > right; }).map(__name))(document.getElementById("demo").getBoundingClientRect()), arrows: [...document.querySelectorAll(".flow li")].map((li) => getComputedStyle(li, "::after").content.replaceAll('"', "")).join(" "), sql: { scrolls: box.scrollWidth > box.clientWidth, overflow: getComputedStyle(box).overflowX, tab: box.tabIndex, page: box.getBoundingClientRect().right <= innerWidth } };
       });
       assert.equal(r.sideways, false, `no sideways page scroll at ${width}`);
       assert.ok(r.sql.page, `the SQL box stays on screen at ${width}`);
+      assert.deepEqual(r.cut, [], `both choices are inside the demo at ${width}`); // it hides what sticks out
+      assert.equal(r.arrows, width > 680 ? "→ → none → → none" : "↓ ↓ ↓ ↓ ↓ none", `the flow's arrows lead to the next box at ${width}`);
       if (width === 320) assert.deepEqual([r.sql.scrolls, r.sql.overflow, r.sql.tab], [true, "auto", 0], "at 320 the SQL scrolls in its own box, which the keyboard reaches");
       if (width === 1440) assert.ok(r.choices, "both choices are fully in view at 1440x900");
       const max = { 390: 7500, 1440: 5500 }[width];
@@ -209,6 +239,8 @@ const checks = {
       const click = (label) => p.locator("#btns button", { hasText: label }).first().click();
       assert.equal(await p.locator("#steps .todo").count(), 3, "three steps still to come at the start");
       await worst("working");
+      const ring = await p.locator("#steps .todo").first().evaluate((el) => __ratio(__rgba(getComputedStyle(el, "::before").boxShadow.match(/^[a-z]+\([^)]*\)/)[0]), __bg(el)));
+      assert.ok(ring >= 3, `the ring on a step still to come is ${ring.toFixed(2)}:1 at ${night ? "night" : "day"}; needs 3`);
       await p.clock.runFor(1000);
       await worst("SQL written");
       await p.clock.runFor(2000);
@@ -282,6 +314,9 @@ const checks = {
         h1: document.querySelectorAll("h1").length,
         missing: all.filter((id) => !document.getElementById(id)),
         folded: document.querySelectorAll("details").length,
+        skipped: [...document.querySelectorAll("h1, h2, h3, h4, h5, h6")].filter((h) => !h.closest("dialog")).filter((h, i, all) => i && h.tagName[1] - all[i - 1].tagName[1] > 1).map(__name),
+        self: [...document.querySelectorAll("a[href]")].filter((a) => a.getAttribute("href") === location.pathname.split("/").pop()).map(__name),
+        canonical: document.querySelector("link[rel=canonical]")?.href,
         old: [...document.querySelectorAll("script[src], link[rel=stylesheet]")].map((el) => el.src || el.href).filter((u) => /jquery|bootstrap|fancybox|fontawesome|all\.min|typed|site-theme/i.test(u)),
         sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
         ground: getComputedStyle(document.body).backgroundColor,
@@ -290,8 +325,22 @@ const checks = {
         tiny: __tiny(),
       }), ids);
       const phone = width < 768;
-      assert.deepEqual({ ...r, small: phone ? r.small : [] }, { h1: 1, missing: [], folded: 0, old: [], sideways: false, ground: night ? "rgb(22, 21, 20)" : "rgb(246, 244, 238)", faint: [], small: [], tiny: [] }, `${path} at ${width}, ${night ? "night" : "day"}`);
+      assert.deepEqual({ ...r, small: phone ? r.small : [] }, { h1: 1, missing: [], folded: 0, skipped: [], self: [], canonical: `https://lmdlifers.github.io/TonyKoo/${path}`, old: [], sideways: false, ground: night ? "rgb(22, 21, 20)" : "rgb(246, 244, 238)", faint: [], small: [], tiny: [] }, `${path} at ${width}, ${night ? "night" : "day"}`);
     }))));
+  },
+
+  // Nothing was lost in the move.
+  async "about page contents"() {
+    const p = await open({ path: "about.html" });
+    const visible = (sel) => p.locator(`${sel}:visible`).allTextContents();
+    assert.deepEqual(await visible("#projects dt"), [
+      "IBKR Mean-Reversion Trading Prototype", "RentLock: Smart Contract Escrow dApp", "Smoodee: Sustainable Food Tech Startup", "Loan Default Analytics Pipeline",
+      "FairTracker: Event Management & Analytics Platform", "WelfareHome: Social Impact Web Platform", "Black-Scholes Options Analytics Dashboard",
+      "Designing Human-in-the-Loop AI Systems for Sensitive Data",
+    ], "seven projects and the technical note");
+    assert.equal(new Set(await visible("#reading .books h4")).size, 14, "14 books");
+    assert.equal((await visible("#certifications dt")).length, 3, "3 certifications");
+    assert.equal((await visible("#testimonials blockquote")).length, 3, "3 testimonials");
   },
 
   // Links to sections that moved off the homepage still reach them.
@@ -302,8 +351,9 @@ const checks = {
       await p.waitForURL(`${base}/${target}`, { timeout: 5000 });
       assert.equal((await p.request.get(p.url())).status(), 200, `${target} exists`);
       const q = await open();
-      await q.evaluate((h) => { location.hash = h; }, id);
+      const before = await q.evaluate((h) => { location.hash = h; return history.length; }, id);
       await q.waitForURL(`${base}/${target}`, { timeout: 5000 });
+      assert.equal(await q.evaluate(() => history.length), before, `#${id} moves on without adding a step to Back`);
     }));
   },
 
@@ -316,6 +366,7 @@ const checks = {
       assert.ok(fs.existsSync(new URL(file, root)), `${page} links to ${href}, which is missing`);
       if (id && file.endsWith(".html")) assert.ok(read(file).includes(`id="${id}"`), `${page} links to ${href}, but there is no such section`);
     }
+    for (const page of ["index.html", "about.html", "field.html"]) assert.deepEqual([...new Set([...read(page).matchAll(/mailto:([^"]*)/g)].map((m) => m[1]))], ["tonykooyelong@gmail.com"], `${page} has one email address, the right one`);
     const home = read("index.html");
     for (const f of execFileSync("git", ["ls-files", "*.html"], { cwd: root, encoding: "utf8" }).trim().split("\n")) for (const href of hrefs(f)) {
       const [file, id] = resolve(f, href);

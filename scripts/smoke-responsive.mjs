@@ -164,6 +164,22 @@ for (const pagePath of pages) {
   }
 }
 
+// The layout results report first, so a failure further down cannot hide them.
+const failures = results.filter(
+  (result) =>
+    result.overflow ||
+    (expectedVisuals[result.page] !== undefined && result.visualCount !== expectedVisuals[result.page]) ||
+    result.clippedBlocks.length ||
+    result.missingImages.length ||
+    result.videos.some((video) => video.hasError || video.duration < 10 || video.tracks === 0),
+);
+if (failures.length) {
+  console.error(JSON.stringify(failures, null, 2));
+  process.exit(1);
+}
+
+console.log(`Layout holds on ${results.length} page and width pairs.`);
+
 const research = await browser.newPage({ viewport: { width: 390, height: 900 } });
 await research.goto(`${baseURL}/research/`);
 const leadLayout = await research.evaluate(() => {
@@ -245,18 +261,3 @@ await article.locator('details.articleToc summary').click();
 assert.equal(await article.locator('details.articleToc').getAttribute('open'), '');
 await article.close();
 await browser.close();
-
-const failures = results.filter(
-  (result) =>
-    result.overflow ||
-    (expectedVisuals[result.page] !== undefined && result.visualCount !== expectedVisuals[result.page]) ||
-    result.clippedBlocks.length ||
-    result.missingImages.length ||
-    result.videos.some((video) => video.hasError || video.duration < 10 || video.tracks === 0),
-);
-if (failures.length) {
-  console.error(JSON.stringify(failures, null, 2));
-  process.exit(1);
-}
-
-console.log(JSON.stringify(results, null, 2));

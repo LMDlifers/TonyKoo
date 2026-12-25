@@ -53,7 +53,6 @@ def count(where):
 
 demo = {
     'total': count('1'),
-    'today': TODAY,
     'open': {'total': count('treated_day IS NULL'), 'South': count("treated_day IS NULL AND clinic = 'South'")},
     'first': run(FIRST, 'WHERE treated_day IS NOT NULL'),
     'rerun': run(RERUN, 'coalesce(treated_day, 335)'),

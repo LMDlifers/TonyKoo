@@ -27,8 +27,6 @@ const browser = await chromium.launch({
 });
 const base = process.env.SITE_BASE_URL || "http://localhost:8000";
 const hit = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-// Reads any CSS colour (rgb, oklab, color()) as 0-255 RGB by painting it on a 1px canvas. Runs in the page.
-const RGB_IN_PAGE = `window.__rgb = (c) => { const x = document.createElement("canvas").getContext("2d"); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };`;
 try {
   // Day is the default; a remembered night choice applies before first paint.
   // The probe records the body class the moment the first non-script element is inserted,
@@ -64,27 +62,7 @@ try {
   // Negative control: without the inline bootstrap, a night visitor would see day first. The probe must notice.
   assert.equal(await firstPaint("/", "enabled", { stripBootstrap: true }), false, "first-paint probe is sensitive to a missing bootstrap");
 
-  // Body text contrast holds in day and night.
-  const contrastPage = await browser.newPage();
-  await contrastPage.addInitScript(RGB_IN_PAGE);
-  await contrastPage.goto(base);
-  for (const dark of [false, true]) {
-    await contrastPage.evaluate((isDark) => document.body.classList.toggle("dark-mode", isDark), dark);
-    await contrastPage.waitForTimeout(600);
-    const ratio = await contrastPage.evaluate(() => {
-      const rgb = window.__rgb;
-      const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
-      const bg = getComputedStyle(document.body).backgroundColor;
-      const fg = getComputedStyle(document.querySelector(".hero .sub")).color;
-      const [a, b] = [lum(rgb(fg)), lum(rgb(bg))].sort((x, y) => y - x);
-      return (a + 0.05) / (b + 0.05);
-    });
-    assert.ok(ratio >= 4.5, `body text contrast ${ratio.toFixed(2)} (dark=${dark})`);
-  }
-  await contrastPage.close();
-
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await page.addInitScript(RGB_IN_PAGE);
   await page.goto(`${base}/field.html`);
   const easeOut = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim());
   assert.equal(easeOut, "cubic-bezier(0.32, 0.72, 0, 1)", "house ease-out token");

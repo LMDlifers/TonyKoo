@@ -50,7 +50,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="w">
     <nav class="nav" aria-label="Main">
-      <a class="who" href="index.html"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="64" height="80" viewBox="0 0 64 80" shape-rendering="crispEdges"><rect x="20" y="60" width="9" height="10" fill="#29383e"/><rect x="36" y="60" width="9" height="10" fill="#29383e"/><rect x="17" y="68" width="13" height="4" fill="#29383e"/><rect x="36" y="68" width="13" height="4" fill="#29383e"/><rect x="21" y="39" width="23" height="24" fill="#304d6b"/><rect x="18" y="44" width="6" height="16" fill="#304d6b"/><rect x="42" y="44" width="6" height="16" fill="#304d6b"/><rect x="26" y="38" width="12" height="6" fill="#d7ab87"/><rect x="30" y="44" width="4" height="16" fill="#7db4b2"/><rect x="19" y="15" width="28" height="21" fill="#29373b"/><rect x="17" y="20" width="32" height="13" fill="#29373b"/><rect x="23" y="25" width="21" height="14" fill="#d7ab87"/><rect x="23" y="22" width="8" height="7" fill="#29373b"/><rect x="30" y="22" width="14" height="4" fill="#29373b"/><rect x="27" y="30" width="2" height="3" fill="#29383e"/><rect x="39" y="30" width="2" height="3" fill="#29383e"/><rect x="32" y="36" width="5" height="1" fill="#9c7762"/><rect x="28" y="48" width="24" height="15" fill="#29383e"/><rect x="31" y="50" width="18" height="10" fill="#7db4b2"/><rect x="37" y="54" width="6" height="2" fill="#dfebd4"/><rect x="25" y="62" width="29" height="3" fill="#29383e"/><rect x="22" y="56" width="6" height="5" fill="#d7ab87"/></svg>Tony Koo</a>
+      <a class="who" href="index.html"><img src="images/portfolio-field/ai-engineer.svg" alt="">Tony Koo</a>
       <a href="#portfolio">Work</a>
       <a href="#resume">Experience</a>
       <a href="#writing">Writing</a>
@@ -66,7 +66,7 @@
       <div class="demo" id="demo">
         <div class="ask"><b>Which clinic treats patients fastest after a referral?</b><span>Replay on made-up data. No model is called.</span></div>
         <div class="run">
-          <ol class="steps" id="steps"><li>Read the question</li><li>Wrote the SQL</li><li>Ran it on 412 referrals</li><li class="now">Stopped for review</li></ol>
+          <ol class="steps" id="steps"><li>Read the question</li><li>Wrote the SQL</li><li>Ran it on 412 referrals</li><li class="now" aria-current="step">Stopped for review</li></ol>
           <div class="query">
             <p class="cap" id="query">Query</p>
             <pre class="sql" id="sql" tabindex="0" role="region" aria-labelledby="query">SELECT clinic,
@@ -76,7 +76,7 @@ FROM referrals
 GROUP BY clinic;</pre>
           </div>
           <div>
-            <p class="cap">Average days from referral to treatment</p>
+            <p class="cap">Average days waited, by clinic</p>
             <div class="bars" id="bars">
               <div data-k="North"><span>North</span><span><i style="--v: 35"></i></span><span class="v">35 days</span></div>
               <div data-k="East"><span>East</span><span><i style="--v: 43"></i></span><span class="v">43 days</span></div>
@@ -94,7 +94,7 @@ GROUP BY clinic;</pre>
       <div class="w two">
         <div>
           <h2>6.09 seconds down to 0.86</h2>
-          <p class="lede">Correlation analytics for Asia-Pacific markets, rebuilt at Tradition Energy. The bars run in real time.</p>
+          <p class="lede">Correlation analytics for Asia-Pacific markets, rebuilt at Tradition Energy.<span id="live" hidden> The bars run in real time.</span></p>
           <div class="race" id="race"><div class="lane"><b>6.09s</b><span><i></i></span></div><div class="lane fast"><b>0.86s</b><span><i></i></span></div></div>
           <button type="button" class="btn alt" id="again" hidden>Run it again</button>
         </div>
@@ -118,7 +118,7 @@ GROUP BY clinic;</pre>
           </div>
           <figure class="fig">
             <ol class="flow"><li>Question</li><li>Router</li><li>SQL agent</li><li>Statistics</li><li class="stop">Clinician review</li><li>Answer</li></ol>
-            <figcaption>The run pauses at the highlighted step until a person approves it.</figcaption>
+            <figcaption>The run pauses at Clinician review until a person approves it.</figcaption>
           </figure>
         </article>
         <article class="pj">
@@ -136,12 +136,12 @@ GROUP BY clinic;</pre>
         <article class="pj">
           <div>
             <h3 class="workTitle" style="view-transition-name: wk-yield-curve">Yield curves without false jumps</h3>
-            <p>Join market rates with straight lines and the implied forward rates jump at every maturity. A monotone fit removes the jumps.</p>
+            <p>Join market rates with straight lines and the implied forward rates jump at every maturity. A monotone fit removes the jumps. Yield curve fitting in Python with Nelson-Siegel and Svensson parametric models plus monotone convex interpolation, integrated with Excel through VBA.</p>
             <p class="st">Python, SciPy, VBA</p>
             <a class="go" href="reports/yield-curve-quant-engineering-notes.html">Read the quant note</a>
           </div>
           <figure class="fig">
-            <svg viewBox="0 0 640 265" role="img" aria-label="Forward rates over ten years: straight-line method jumps at each maturity, monotone fit is continuous"><g style="stroke:var(--line)"><path d="M40 190H600M40 110H600M40 30H600"/></g><text class="y" x="0" y="195">3%</text><text class="y" x="0" y="115">4%</text><text class="y" x="0" y="35">5%</text><path d="M40.0,182.0 44.7,182.0 49.3,182.0 54.0,182.0 58.7,182.0 63.3,182.0 68.0,182.0 72.7,182.0 77.3,182.0 82.0,182.0 86.7,182.0 91.3,182.0 96.0,182.0 96.0,154.0 100.7,149.3 105.3,144.7 110.0,140.0 114.7,135.3 119.3,130.7 124.0,126.0 128.7,121.3 133.3,116.7 138.0,112.0 142.7,107.3 147.3,102.7 152.0,98.0 152.0,142.8 156.7,141.9 161.3,140.9 166.0,140.0 170.7,139.1 175.3,138.1 180.0,137.2 184.7,136.3 189.3,135.3 194.0,134.4 198.7,133.5 203.3,132.5 208.0,131.6 208.0,161.6 217.3,163.1 226.7,164.5 236.0,166.0 245.3,167.5 254.7,168.9 264.0,170.4 273.3,171.9 282.7,173.3 292.0,174.8 301.3,176.3 310.7,177.7 320.0,179.2 320.0,115.2 329.3,112.4 338.7,109.6 348.0,106.8 357.3,104.0 366.7,101.2 376.0,98.4 385.3,95.6 394.7,92.8 404.0,90.0 413.3,87.2 422.7,84.4 432.0,81.6 432.0,91.9 446.0,88.4 460.0,84.9 474.0,81.5 488.0,78.0 502.0,74.5 516.0,71.1 530.0,67.6 544.0,64.1 558.0,60.7 572.0,57.2 586.0,53.7 600.0,50.3" fill="none" style="stroke:var(--mute)" stroke-width="2" stroke-dasharray="5 4"/><path d="M40.0,194.6 44.7,194.3 49.3,193.5 54.0,192.2 58.7,190.4 63.3,188.0 68.0,185.1 72.7,181.7 77.3,177.8 82.0,173.4 86.7,168.4 91.3,162.9 96.0,156.8 96.0,156.8 100.7,146.4 105.3,137.4 110.0,130.0 114.7,124.1 119.3,119.7 124.0,116.9 128.7,115.5 133.3,115.7 138.0,117.4 142.7,120.7 147.3,125.4 152.0,131.7 152.0,131.7 156.7,131.1 161.3,131.0 166.0,131.2 170.7,132.0 175.3,133.1 180.0,134.6 184.7,136.6 189.3,139.0 194.0,141.9 198.7,145.1 203.3,148.8 208.0,152.9 208.0,152.9 217.3,163.0 226.7,171.0 236.0,177.0 245.3,180.9 254.7,182.8 264.0,182.7 273.3,180.5 282.7,176.2 292.0,169.9 301.3,161.6 310.7,151.2 320.0,138.8 320.0,138.8 329.3,127.9 338.7,118.3 348.0,109.8 357.3,102.5 366.7,96.3 376.0,91.4 385.3,87.6 394.7,84.9 404.0,83.5 413.3,83.2 422.7,84.1 432.0,86.2 432.0,86.2 446.0,82.6 460.0,79.3 474.0,76.3 488.0,73.6 502.0,71.2 516.0,69.2 530.0,67.4 544.0,66.0 558.0,64.9 572.0,64.1 586.0,63.7 600.0,63.5" fill="none" style="stroke:var(--acc)" stroke-width="3.5"/><text x="330" y="205">Straight lines: jumps</text><text class="fit" x="600" y="122" text-anchor="end" style="fill:var(--acc);font-weight:700">Monotone fit: smooth</text><text x="40" y="255">Today</text><text x="300" y="255">5 years</text><text x="600" y="255" text-anchor="end">10 years</text></svg>
+            <svg viewBox="0 0 640 265" role="img" aria-label="Forward rates over ten years: straight-line method jumps at each maturity, monotone fit is continuous"><g style="stroke:var(--line)"><path d="M40 190H600M40 110H600M40 30H600"/></g><text class="y" x="0" y="195">3%</text><text class="y" x="0" y="115">4%</text><text class="y" x="0" y="35">5%</text><path d="M40.0,182.0 44.7,182.0 49.3,182.0 54.0,182.0 58.7,182.0 63.3,182.0 68.0,182.0 72.7,182.0 77.3,182.0 82.0,182.0 86.7,182.0 91.3,182.0 96.0,182.0 96.0,154.0 100.7,149.3 105.3,144.7 110.0,140.0 114.7,135.3 119.3,130.7 124.0,126.0 128.7,121.3 133.3,116.7 138.0,112.0 142.7,107.3 147.3,102.7 152.0,98.0 152.0,142.8 156.7,141.9 161.3,140.9 166.0,140.0 170.7,139.1 175.3,138.1 180.0,137.2 184.7,136.3 189.3,135.3 194.0,134.4 198.7,133.5 203.3,132.5 208.0,131.6 208.0,161.6 217.3,163.1 226.7,164.5 236.0,166.0 245.3,167.5 254.7,168.9 264.0,170.4 273.3,171.9 282.7,173.3 292.0,174.8 301.3,176.3 310.7,177.7 320.0,179.2 320.0,115.2 329.3,112.4 338.7,109.6 348.0,106.8 357.3,104.0 366.7,101.2 376.0,98.4 385.3,95.6 394.7,92.8 404.0,90.0 413.3,87.2 422.7,84.4 432.0,81.6 432.0,91.9 446.0,88.4 460.0,84.9 474.0,81.5 488.0,78.0 502.0,74.5 516.0,71.1 530.0,67.6 544.0,64.1 558.0,60.7 572.0,57.2 586.0,53.7 600.0,50.3" fill="none" style="stroke:var(--mute)" stroke-width="2" stroke-dasharray="5 4"/><path d="M40.0,194.6 44.7,194.3 49.3,193.5 54.0,192.2 58.7,190.4 63.3,188.0 68.0,185.1 72.7,181.7 77.3,177.8 82.0,173.4 86.7,168.4 91.3,162.9 96.0,156.8 96.0,156.8 100.7,146.4 105.3,137.4 110.0,130.0 114.7,124.1 119.3,119.7 124.0,116.9 128.7,115.5 133.3,115.7 138.0,117.4 142.7,120.7 147.3,125.4 152.0,131.7 152.0,131.7 156.7,131.1 161.3,131.0 166.0,131.2 170.7,132.0 175.3,133.1 180.0,134.6 184.7,136.6 189.3,139.0 194.0,141.9 198.7,145.1 203.3,148.8 208.0,152.9 208.0,152.9 217.3,163.0 226.7,171.0 236.0,177.0 245.3,180.9 254.7,182.8 264.0,182.7 273.3,180.5 282.7,176.2 292.0,169.9 301.3,161.6 310.7,151.2 320.0,138.8 320.0,138.8 329.3,127.9 338.7,118.3 348.0,109.8 357.3,102.5 366.7,96.3 376.0,91.4 385.3,87.6 394.7,84.9 404.0,83.5 413.3,83.2 422.7,84.1 432.0,86.2 432.0,86.2 446.0,82.6 460.0,79.3 474.0,76.3 488.0,73.6 502.0,71.2 516.0,69.2 530.0,67.4 544.0,66.0 558.0,64.9 572.0,64.1 586.0,63.7 600.0,63.5" fill="none" style="stroke:var(--acc)" stroke-width="3.5"/><text x="330" y="205">Straight lines: jumps</text><text class="fit" x="600" y="122" text-anchor="end" style="fill:var(--acc);font-weight:700">Monotone fit: no jumps</text><text x="40" y="255">Today</text><text x="300" y="255">5 years</text><text x="600" y="255" text-anchor="end">10 years</text></svg>
             <figcaption>Forward rates from made-up market rates.</figcaption>
           </figure>
         </article>
@@ -154,7 +154,7 @@ GROUP BY clinic;</pre>
           </div>
           <figure class="fig">
             <p class="judg">The claimant slipped on a wet floor on 3 March. The shop had put out no warning sign. <s>The court finds the shop liable</s> and <s>awards damages of $12,000.</s></p>
-            <figcaption>Invented judgment. The blocked-out words are hidden from the model.</figcaption>
+            <figcaption>Invented judgment. The ruling and the award are hidden from the model.</figcaption>
           </figure>
         </article>
         <p class="more">Also built: <a href="https://github.com/df-Nic/Trading-Algo" target="_blank" rel="noopener">a mean-reversion trading prototype</a> (team project), <a href="reports/loan-default-analytics.html">loan default models in PySpark</a>, <a href="reports/rentlock-escrow-dapp.html">a rental escrow contract</a> and <a href="about.html#projects">four more</a>.</p>

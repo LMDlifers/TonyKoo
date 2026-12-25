@@ -20,15 +20,12 @@
     /* The names motion.css, guide-widget.css, log.css and portfolio-field.css read. */
     --accent: var(--acc);
     --focus: var(--acc);
-    --surface: var(--card);
     --surface-2: var(--card2);
     --color-muted: var(--mute);
-    --lab-ink: var(--ink);
     --lab-muted: var(--mute);
     --lab-line: var(--line);
     --lab-line-strong: var(--mute);
     --lab-accent: var(--acc);
-    --lab-accent-hover: var(--ink);
     --radius-control: 8px;
     --font-body: "Schibsted Grotesk", system-ui, sans-serif;
     --font-display: "Pixelify Sans", ui-monospace, monospace;
@@ -76,7 +73,7 @@ ol, ul { list-style: none; }
 h1, h2, h3 { text-wrap: balance; letter-spacing: -.022em; line-height: 1.06; }
 h1 { font-size: clamp(2.3rem, 5.7vw, 4.6rem); font-weight: 600; margin: clamp(1.2rem, 2.6vw, 2rem) 0 1rem; }
 h2 { font-size: clamp(1.8rem, 3.6vw, 2.75rem); font-weight: 600; margin-bottom: .7rem; }
-h3 { font-size: clamp(1.3rem, 2.1vw, 1.65rem); font-weight: 700; line-height: 1.18; margin-bottom: .6rem; }
+h3, .h3 { font-size: clamp(1.3rem, 2.1vw, 1.65rem); font-weight: 700; line-height: 1.18; margin-bottom: .6rem; }
 a { color: inherit; text-underline-offset: .2em; }
 section { padding: clamp(3.2rem, 7vw, 6rem) 0 0; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
@@ -90,7 +87,7 @@ section { padding: clamp(3.2rem, 7vw, 6rem) 0 0; }
 .nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .95rem; font-weight: 500; text-decoration: none; }
 .nav a:hover { text-decoration: underline; }
 .nav .who { gap: .55rem; margin-right: auto; font-size: inherit; font-weight: 700; }
-.who svg { height: 44px; width: 40px; background: var(--logo); border-radius: 10px; padding: 4px 2px 0; }
+.who img { height: 44px; width: 40px; background: var(--logo); border-radius: 10px; padding: 4px 2px 0; }
 .nav button { min-height: 44px; padding: .6rem 1rem; border: 0; border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; }
 .nav button svg { display: block; }
 
@@ -108,8 +105,11 @@ section { padding: clamp(3.2rem, 7vw, 6rem) 0 0; }
 /* A dated row: when on the left, what on the right. */
 .job { display: grid; grid-template-columns: 11.5rem 1fr; gap: .2rem 2rem; padding: 1.05rem 0; border-top: 1px solid var(--line); }
 .job:first-of-type { margin-top: 1.4rem; }
-.job dt { color: var(--mute); font-variant-numeric: tabular-nums; }
+.job dt { color: var(--mute); }
 .job p { color: var(--mute); max-width: 62ch; }
+
+/* The tools behind a piece of work, under its description. */
+.st { color: var(--mute); font-size: .95rem; margin: .55rem 0 .2rem; max-width: 66ch; }
 
 .end { background: var(--card); margin-top: clamp(3.5rem, 7vw, 6rem); padding: clamp(2.6rem, 5vw, 4.2rem) 0; }
 .end p { color: var(--mute); max-width: 52ch; }
@@ -123,12 +123,11 @@ html:not(.js) :is([data-theme-toggle], [data-find-ask-trigger]) { display: none;
 }
 
 /* The search dialog, Ask launcher and chat window, with the colours site-theme.css gives them. */
-body.dark-mode :is(.findAskDialog, .findAskFoot) { background: #201f1d; color: #ece9e4; border-color: #3a3733; }
-body.dark-mode .findAskResults { background: #201f1d; }
+body.dark-mode :is(.findAskDialog, .findAskResults, .findAskFoot) { background: #201f1d; color: #ece9e4; border-color: #3a3733; }
 body.dark-mode :is(.findAskForm input, .findAskSuggestions button) { background: #2b2927; color: #ece9e4; border-color: #3a3733; }
 body.dark-mode .findAskSource:is(:hover, :focus-visible) { background: #32302d; }
 body.dark-mode :is(.findAskEyebrow, .findAskLabel, .findAskSource small, .findAskClose) { color: #cf9265; }
-body.dark-mode :is(.findAskModes, .findAskResults, .findAskSource, .findAskFoot) { border-color: #3a3733; }
+body.dark-mode :is(.findAskModes, .findAskSource) { border-color: #3a3733; }
 body.dark-mode .findAskForm button { background: #cf9265; color: #161514; }
 body.dark-mode .findAskForm button:hover { background: #fff; }
 .findAskForm input { border-radius: 999px; }

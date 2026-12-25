@@ -169,6 +169,7 @@ try {
     await phone.waitForTimeout(700);
     assert.equal(await phone.locator('.fieldSelectionCard').isVisible(), true, `the Reader card opens at ${width}`);
     const card = await phone.locator('.fieldSelectionCard').evaluate(el => el.getBoundingClientRect().toJSON());
+    // Rounded because pages scroll in whole pixels but lay out in 64ths: at 390 the card rests at 844.016 of 844.
     assert.ok(card.top >= 0 && Math.round(card.bottom) <= height, `the field card is fully on screen at ${width}x${height} (${Math.round(card.top)}-${Math.round(card.bottom)})`);
     assert.equal(phone.url(), `${base}/field.html`, `tapping a character does not jump to its destination at ${width}`);
     const small = await phone.locator('.fieldCastChoices button, .fieldSeasonChoices button').evaluateAll(els => els.map(el => el.getBoundingClientRect()).filter(r => r.height < 43.5 || r.width < 43.5).length);

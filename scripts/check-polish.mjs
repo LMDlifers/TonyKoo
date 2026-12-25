@@ -21,7 +21,7 @@ assert.doesNotMatch(html, /heroGuideLine|heroEyebrow|projectDeckEyebrow|sectionK
 assert.doesNotMatch(css, /\.heroGuideLine|\.heroEyebrow|\.sectionKicker|\.projectDeckEyebrow|\.bookCarouselEyebrow/, "no eyebrow css left");
 for (const page of [html, about, field]) for (const [, inner] of page.matchAll(/<h4\b[^>]*>([\s\S]*?)<\/h4>/g)) assert.doesNotMatch(inner, /<(em|i)\b/, "no italics or icon-font <i> inside h4");
 assert.doesNotMatch(html, /class="dot |console-dots/, "no decorative window dots");
-assert.match(about, /<h3>Data Scientist Intern, SKEZI<\/h3>/, "role reads as a phrase");
+assert.match(about, /<h2 class="h3">Data Scientist Intern, SKEZI<\/h2>/, "role reads as a phrase");
 assert.doesNotMatch(html, /Explore the AI Engineering Research[^<]*→/, "no glued arrow");
 for (const page of [html, about, field]) assert.doesNotMatch(page, /&bull;|[·•]/, "no middle-dot meta strings");
 
@@ -82,7 +82,7 @@ assert.doesNotMatch(css, /Karla/, "no Karla in our CSS");
 // Brace scan: every rule naming one of these hovers sits inside @media (hover: hover),
 // unless it only resets transform.
 let hoverRules = 0;
-const HOVERS = /(\.contactLink|\.fieldCastChoices button|\.fieldSeasonChoices button):hover(?!::)/;
+const HOVERS = /(\.btn(?:\.alt)?|\.contactLink|\.fieldCastChoices button|\.fieldSeasonChoices button):hover(?!::)/;
 for (const f of fs.readdirSync(cssDir).filter((f) => f.endsWith(".css") && !["all.min.css", "superslides.css"].includes(f))) {
   const src = fs.readFileSync(new URL(f, cssDir), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   const stack = [];

@@ -17,6 +17,7 @@ function steps(now, labels = ASKED) {
   $('steps').replaceChildren(...labels.map((label, i) => {
     const li = document.createElement('li');
     li.className = i < now ? '' : i === now ? 'now' : 'todo';
+    if (i === now) li.setAttribute('aria-current', 'step');
     li.textContent = label;
     return li;
   }));
@@ -74,7 +75,7 @@ function sendBack() {
   later(() => {
     bars(rerun.days, '+');
     steps(3, SENT_BACK);
-    gate('', `<b>You were right to send it back.</b> South goes from fastest to slowest: at least ${rerun.days.South} days. North is fastest at ${rerun.days.North}.`, [['Approve', deliver]]);
+    gate('', `<b>You were right to send it back.</b> South goes from fastest to slowest: at least ${rerun.days.South} days. North is fastest at ${rerun.days.North} or more.`, [['Approve', deliver]]);
   }, 1300);
 }
 
@@ -102,7 +103,7 @@ if (!still) {
   const run = (on) => { race.classList.toggle('go', on); again.textContent = on ? 'Stop' : 'Run it again'; };
   again.onclick = () => run(!race.classList.contains('go'));
   race.querySelector('i').onanimationend = () => run(false); // the first bar is the slow one
-  again.hidden = false;
+  $('live').hidden = again.hidden = false;
   new IntersectionObserver((entries, observer) => {
     if (!entries.some((entry) => entry.isIntersecting)) return;
     run(true);

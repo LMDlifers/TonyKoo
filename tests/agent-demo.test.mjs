@@ -8,7 +8,6 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 
 test('demo numbers are the ones on the page', () => {
   assert.equal(demo.total, 412);
-  assert.equal(demo.today, 335);
   assert.deepEqual(demo.open, { total: 57, South: 37 });
   assert.deepEqual(demo.first.days, { North: 35, East: 43, South: 30, West: 37 });
   assert.deepEqual(demo.rerun.days, { North: 36, East: 49, South: 54, West: 41 });

@@ -32,6 +32,11 @@ try {
         await page.waitForTimeout(1250);
         const after = await canvas.evaluate(node => node.toDataURL());
         assert.equal(after, before, `${path}: glyph wake did not settle to still frame`);
+        if (path === '/field.html') {
+          const toggle = async () => { await page.locator('[data-theme-toggle]').click(); await page.waitForTimeout(100); return canvas.evaluate(node => node.toDataURL()); };
+          assert.notEqual(await toggle(), before, `${path}: glyphs take the night colour`);
+          assert.equal(await toggle(), before, `${path}: glyphs take the day colour back`);
+        }
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1), false, `${path}: horizontal overflow`);
       }
       for (const path of ['/research/when-agents-need-search.html', '/reports/faiss-caching-llm-cost-latency.html']) {
