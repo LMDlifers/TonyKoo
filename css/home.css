@@ -1,5 +1,5 @@
 /* Homepage layout. Tokens and shared parts are in base.css. */
-.hero h1 { font-size: clamp(2.3rem, 5.7vw, 4.6rem); font-weight: 600; max-width: 25ch; margin: clamp(1.2rem, 2.6vw, 2rem) 0 1rem; }
+.hero h1 { max-width: 25ch; }
 .sub { max-width: 56ch; color: var(--mute); font-size: 1.125rem; }
 .foot { margin-top: .8rem; color: var(--mute); font-size: .92rem; }
 .lede { max-width: 60ch; color: var(--mute); }
@@ -71,11 +71,6 @@
 .more { border-top: 1px solid var(--line); padding-top: 1.4rem; color: var(--mute); }
 .more a { color: var(--ink); }
 
-.job { display: grid; grid-template-columns: 11.5rem 1fr; gap: .2rem 2rem; padding: 1.05rem 0; border-top: 1px solid var(--line); }
-.job:first-of-type { margin-top: 1.4rem; }
-.job dt { color: var(--mute); font-variant-numeric: tabular-nums; }
-.job p { color: var(--mute); max-width: 62ch; }
-
 .wr { margin-top: 1.2rem; }
 .wr li { border-top: 1px solid var(--line); }
 .wr a { display: block; padding: .85rem 0; font-size: 1.15rem; font-weight: 600; text-decoration: none; }
@@ -88,7 +83,7 @@
 }
 
 @media (max-width: 680px) {
-    .run, .two, .pj, .job { grid-template-columns: minmax(0, 1fr); }
+    .run, .two, .pj { grid-template-columns: minmax(0, 1fr); }
     .run > * + * { padding-left: 1.6rem; }
     .run .steps { display: block; }
     .btns { width: 100%; }

@@ -286,5 +286,5 @@ if (intro) {
   canvas.setAttribute('aria-hidden', 'true');
   intro.prepend(canvas);
   const field = startGlyphField(canvas, intro, intro, { ambientCount: 19, quiet: true });
-  document.querySelector('#darkModeToggle')?.addEventListener('click', () => requestAnimationFrame(() => field?.redraw()));
+  document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => requestAnimationFrame(() => field?.redraw()));
 }

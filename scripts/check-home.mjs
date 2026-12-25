@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { demo } from "../data/agent-demo.mjs";
 
 // The paused-agent homepage: a demo agent that stops for review, four projects, experience and writing.
+// It also covers about.html and field.html, which hold what moved off the homepage and share its stylesheet.
 // Every check below has a name; a failure prints that name.
 const require = createRequire(import.meta.url);
 const { chromium } = require(
@@ -29,19 +30,24 @@ window.__contrast = (el) => {
 // Every element with visible text of its own, outside closed dialogs.
 window.__texts = () => [...document.querySelectorAll("body *")].filter((el) => !el.closest("dialog, script, style, noscript") && el.getClientRects().length && __opacity(el) > 0 && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
 window.__name = (el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + " " + el.textContent.trim().replace(/\\s+/g, " ").slice(0, 30);
+// Links and buttons under 44px. Links inside a sentence are exempt; the skip link is off screen until focused.
+window.__small = () => [...document.querySelectorAll("a, button")].filter((el) => el.getClientRects().length && !el.closest("dialog") && !el.matches(".skip") && !(el.closest("p") && el.closest("p").textContent.trim() !== el.textContent.trim())).map((el) => [el, el.getBoundingClientRect()]).filter(([, b]) => b.height < 43.5 || b.width < 43.5).map(([el, b]) => \`\${__name(el)} \${Math.round(b.width)}x\${Math.round(b.height)}\`);
+// Text under 12px. SVG text is scaled with its drawing, so measure it as drawn.
+window.__tiny = () => __texts().map((el) => [parseFloat(getComputedStyle(el).fontSize) * (el.closest("svg") ? el.getScreenCTM().a : 1), __name(el)]).filter(([s]) => s < 12).map(([s, n]) => \`\${n} \${s.toFixed(1)}px\`);
+window.__faint = () => __texts().map((el) => [__contrast(el), __name(el)]).filter(([c]) => c < 4.5).map(([c, n]) => \`\${n} \${c.toFixed(2)}\`);
 window.__running = (sel) => document.querySelector(sel).getAnimations({ subtree: true }).filter((a) => a.playState === "running").length;
 `;
 
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" });
 // Pages load one at a time and are then measured in parallel: a plain http.server drops connections when many load at once.
 let loading = Promise.resolve();
-const open = async ({ night = false, width = 1440, height = 900, motion = false, hash = "", before, ...opts } = {}) => {
+const open = async ({ night = false, width = 1440, height = 900, motion = false, path = "", before, ...opts } = {}) => {
   const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: motion ? "no-preference" : "reduce", ...opts });
   if (opts.javaScriptEnabled !== false) await ctx.addInitScript(HELPERS);
   if (night) await ctx.addInitScript(() => localStorage.setItem("darkMode", "enabled"));
   const page = await ctx.newPage();
   await before?.(page);
-  const load = loading.then(() => page.goto(`${base}/${hash}`));
+  const load = loading.then(() => page.goto(`${base}/${path}`));
   loading = load.catch(() => {});
   await load;
   await page.evaluate(() => document.fonts.ready.then(() => {}));
@@ -198,8 +204,7 @@ const checks = {
       const p = await open({ night, motion: true, before: async (page) => { await page.clock.install({ time: 0 }); await page.clock.pauseAt(1000); } });
       const worst = async (stage) => {
         await p.waitForTimeout(900); // CSS transitions use real time
-        const low = await p.evaluate(() => __texts().map((el) => [__contrast(el), __name(el)]).filter(([c]) => c < 4.5).map(([c, n]) => `${n} ${c.toFixed(2)}`));
-        assert.deepEqual(low, [], `text contrast, ${night ? "night" : "day"}, ${stage}`);
+        assert.deepEqual(await p.evaluate(() => __faint()), [], `text contrast, ${night ? "night" : "day"}, ${stage}`);
       };
       const click = (label) => p.locator("#btns button", { hasText: label }).first().click();
       assert.equal(await p.locator("#steps .todo").count(), 3, "three steps still to come at the start");
@@ -224,20 +229,15 @@ const checks = {
     await Promise.all([[390, 844], [320, 640], [768, 1024], [1440, 900]].map(async ([width, height]) => {
       const p = await open({ width, height, isMobile: width < 768, hasTouch: width < 768 });
       await p.locator(".findAskLauncher").waitFor();
-      const r = await p.evaluate(() => ({
-        // Links inside a sentence are exempt; the skip link is off screen until focused.
-        small: [...document.querySelectorAll("a, button")].filter((el) => el.getClientRects().length && !el.closest("dialog") && !el.matches(".skip") && !(el.closest("p") && el.closest("p").textContent.trim() !== el.textContent.trim())).filter((el) => { const b = el.getBoundingClientRect(); return b.height < 43.5 || b.width < 43.5; }).map((el) => { const b = el.getBoundingClientRect(); return `${__name(el)} ${Math.round(b.width)}x${Math.round(b.height)}`; }),
-        // SVG text is scaled with its drawing, so measure it as drawn.
-        tiny: __texts().map((el) => [parseFloat(getComputedStyle(el).fontSize) * (el.closest("svg") ? el.getScreenCTM().a : 1), __name(el)]).filter(([s]) => s < 12).map(([s, n]) => `${n} ${s.toFixed(1)}px`),
-      }));
+      const r = await p.evaluate(() => ({ small: __small(), tiny: __tiny() }));
       if (width < 768) assert.deepEqual(r.small, [], `tap targets are at least 44px at ${width}`);
       assert.deepEqual(r.tiny, [], `no text under 12px at ${width}`);
     }));
   },
 
   async "keyboard focus"() {
-    await Promise.all([false, true].map(async (night) => {
-      const p = await open({ night });
+    await Promise.all(["", "about.html", "field.html"].flatMap((path) => [false, true].map(async (night) => {
+      const p = await open({ night, path });
       await p.locator(".findAskLauncher").waitFor();
       const stops = [];
       for (let i = 0; i < 80; i++) {
@@ -252,11 +252,11 @@ const checks = {
         if (!stop) break;
         stops.push(stop);
       }
-      const label = night ? "night" : "day";
-      assert.match(stops[0].name, /Skip to content$/, "the first Tab stop is the skip link");
-      assert.ok(stops.length >= 25 && stops.some((s) => s.cls === "findAskLauncher") && stops.some((s) => s.theme) && stops.some((s) => s.id === "sql"), `Tab reaches the whole page (${stops.length} stops, ${label})`);
+      const label = `${path || "home"}, ${night ? "night" : "day"}`;
+      assert.match(stops[0].name, /Skip to content$/, `the first Tab stop is the skip link (${label})`);
+      assert.ok(stops.length >= (path ? 20 : 25) && stops.some((s) => s.cls === "findAskLauncher") && stops.some((s) => s.theme) && (path || stops.some((s) => s.id === "sql")), `Tab reaches the whole page (${stops.length} stops, ${label})`);
       assert.deepEqual(stops.filter((s) => s.ring < 3).map((s) => `${s.name} ${s.ring.toFixed(2)}`), [], `focus rings are at least 3:1 (${label})`);
-    }));
+    })));
   },
 
   async "links without script"() {
@@ -272,11 +272,33 @@ const checks = {
     assert.equal(await phone.locator("button:visible").count(), 0, "no dead buttons on a phone");
   },
 
+  // about.html and field.html hold what moved, in the homepage's look and to its standards.
+  async "moved pages"() {
+    const sections = { "about.html": ["about", "work-experience", "education", "skills", "projects", "reading", "certifications", "testimonials", "contact"], "field.html": ["log", "contact"] };
+    await Promise.all(Object.entries(sections).flatMap(([path, ids]) => [[320, 640], [390, 844], [768, 1024], [1440, 900]].flatMap(([width, height]) => [false, true].map(async (night) => {
+      const p = await open({ path, night, width, height, isMobile: width < 768, hasTouch: width < 768 });
+      await p.locator(".findAskLauncher").waitFor();
+      const r = await p.evaluate((all) => ({
+        h1: document.querySelectorAll("h1").length,
+        missing: all.filter((id) => !document.getElementById(id)),
+        folded: document.querySelectorAll("details").length,
+        old: [...document.querySelectorAll("script[src], link[rel=stylesheet]")].map((el) => el.src || el.href).filter((u) => /jquery|bootstrap|fancybox|fontawesome|all\.min|typed|site-theme/i.test(u)),
+        sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        ground: getComputedStyle(document.body).backgroundColor,
+        faint: __faint(),
+        small: __small(),
+        tiny: __tiny(),
+      }), ids);
+      const phone = width < 768;
+      assert.deepEqual({ ...r, small: phone ? r.small : [] }, { h1: 1, missing: [], folded: 0, old: [], sideways: false, ground: night ? "rgb(22, 21, 20)" : "rgb(246, 244, 238)", faint: [], small: [], tiny: [] }, `${path} at ${width}, ${night ? "night" : "day"}`);
+    }))));
+  },
+
   // Links to sections that moved off the homepage still reach them.
   async "old bookmarks"() {
     const moved = { reading: "about.html#reading", testimonials: "about.html#testimonials", certifications: "about.html#certifications", about: "about.html#about", log: "log.html" };
     await Promise.all(Object.entries(moved).map(async ([id, target]) => {
-      const p = await open({ hash: `#${id}` });
+      const p = await open({ path: `#${id}` });
       await p.waitForURL(`${base}/${target}`, { timeout: 5000 });
       assert.equal((await p.request.get(p.url())).status(), 200, `${target} exists`);
       const q = await open();
