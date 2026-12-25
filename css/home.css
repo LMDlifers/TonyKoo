@@ -1,460 +1,111 @@
-/* The selling homepage: one column of results, one card style, one heading scale.
-   Loaded last. Spec: docs/superpowers/specs/2026-11-19-sell-homepage-design.md */
+/* Homepage layout. Tokens and shared parts are in base.css. */
+.hero h1 { font-size: clamp(2.3rem, 5.7vw, 4.6rem); font-weight: 600; max-width: 25ch; margin: clamp(1.2rem, 2.6vw, 2rem) 0 1rem; }
+.sub { max-width: 56ch; color: var(--mute); font-size: 1.125rem; }
+.foot { margin-top: .8rem; color: var(--mute); font-size: .92rem; }
+.lede { max-width: 60ch; color: var(--mute); }
 
-/* Proof strip: the numbers a reader should see before scrolling. */
-.proofStrip {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px;
-    max-width: 960px;
-    margin: 24px 0 0;
-    padding: 0;
-    list-style: none;
+/* The demo. Its markup is the paused state; js/agent-demo.mjs replays how it got there. */
+.demo { margin-top: clamp(1.5rem, 2.6vw, 2.1rem); background: var(--card); border-radius: 20px; overflow: hidden; }
+.ask { padding: 1.25rem 1.6rem .35rem; display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; justify-content: space-between; align-items: baseline; }
+.ask b { font-size: 1.15rem; font-weight: 700; }
+.ask span { color: var(--mute); font-size: .9rem; }
+.run { display: grid; grid-template-columns: 245px minmax(0, 1.2fr) minmax(0, 1.1fr); }
+.run > * { padding: 1rem 1.6rem 1.5rem; }
+.run > * + * { padding-left: 0; }
+.steps li { display: flex; gap: .65rem; padding: .36rem 0; color: var(--mute); }
+.steps li::before { content: ""; flex: none; width: .72rem; height: .72rem; border-radius: 50%; margin-top: .43rem; background: var(--bar); }
+.steps .now { color: var(--ink); font-weight: 700; }
+.steps .now::before { background: var(--acc); animation: pulse 2.4s ease-in-out 2; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 6px var(--soft); } }
+.steps .todo::before { background: transparent; box-shadow: inset 0 0 0 2px var(--bar); }
+.cap { font-size: .9rem; color: var(--mute); margin-bottom: .5rem; }
+.sql { font: 400 .86rem/1.75 var(--font-data); white-space: pre; overflow-x: auto; transition: opacity .35s; }
+.sql.hid { opacity: 0; }
+.sql mark { background: var(--soft); color: inherit; border-radius: 3px; padding: .1em .2em; }
+.bars div { display: grid; grid-template-columns: 3.2rem 1fr 5rem; gap: .6rem; align-items: center; padding: .27rem 0; font-variant-numeric: tabular-nums; }
+.bars i { display: block; height: 1.15rem; border-radius: 4px; background: var(--bar); width: calc(var(--v) / 58 * 100%); transition: width .7s var(--ease-out), background .3s; }
+.bars .v { white-space: nowrap; }
+.bars .hot { font-weight: 700; }
+.bars .hot i { background: var(--acc); }
+.gate { background: var(--card2); padding: 1.2rem 1.6rem; display: flex; flex-wrap: wrap; gap: .8rem 1.6rem; align-items: center; justify-content: space-between; transition: background .3s; }
+.gate p { flex: 1 1 24rem; max-width: 66ch; }
+.gate.wait { color: var(--mute); }
+.gate.ok { background: var(--soft); }
+.btns { display: flex; gap: .6rem; flex-wrap: wrap; }
+
+/* Two results side by side. */
+.two { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+.race { margin: 1.8rem 0 1.1rem; display: grid; gap: .9rem; }
+.lane { display: grid; grid-template-columns: 7.2rem 1fr; gap: 1rem; align-items: center; }
+.lane b { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.lane i { display: block; height: 2.6rem; border-radius: 6px; background: var(--bar); width: 100%; animation-duration: 6.09s; }
+.lane.fast i { background: var(--acc); width: 14.12%; animation-duration: .86s; }
+.race.go i { animation-name: grow; animation-timing-function: linear; }
+@keyframes grow { from { width: 0; } }
+.form { margin-top: 1.3rem; display: grid; grid-template-columns: repeat(5, 1fr); gap: .45rem; }
+.form span { height: 2.4rem; border-radius: 8px; background: var(--card); display: grid; place-items: center; color: var(--mute); font-weight: 600; }
+.form .q { background: var(--acc); color: var(--onacc); }
+
+/* Projects: words on the left, a working picture on the right. */
+.pj { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.35fr); gap: 1.4rem clamp(1.6rem, 4vw, 4rem); padding: clamp(1.8rem, 3.6vw, 2.8rem) 0; border-top: 1px solid var(--line); align-items: start; }
+.pj:first-of-type { margin-top: 1.8rem; }
+.pj p { max-width: 46ch; }
+.pj .st { color: var(--mute); font-size: .95rem; margin: .55rem 0 .2rem; }
+.fig { background: var(--card); border-radius: 20px; padding: clamp(1rem, 2.4vw, 1.7rem); }
+.fig figcaption { font-size: .9rem; color: var(--mute); margin-top: .9rem; }
+.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem 1.9rem; }
+.flow li { position: relative; background: var(--card2); border-radius: 10px; padding: .6rem .85rem; font-weight: 500; }
+.flow li:not(:last-child)::after { content: "→"; position: absolute; right: -1.3rem; color: var(--mute); }
+.flow .stop { background: var(--acc); color: var(--onacc); font-weight: 600; }
+.scroll { overflow-x: auto; }
+.tb { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.tb th { font-weight: 500; color: var(--mute); text-align: left; font-size: .88rem; padding: 0 .5rem .5rem 0; }
+.tb td { border-top: 1px solid var(--line); padding: .65rem .5rem .65rem 0; }
+.tb .n { color: var(--acc); font-weight: 700; }
+.tb td:last-child { font-weight: 700; }
+.fig svg { width: 100%; height: auto; display: block; overflow: visible; }
+/* The drawing shrinks with the screen, so its text grows to stay readable. */
+.fig svg text { font: 500 clamp(14px, 36px - 1.85vw, 24px) var(--font-body); fill: var(--mute); }
+.judg { font-size: 1.12rem; line-height: 1.8; }
+.judg s { background: var(--hide); color: var(--onhide); text-decoration: none; border-radius: 3px; padding: .1em .35em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.more { border-top: 1px solid var(--line); padding-top: 1.4rem; color: var(--mute); }
+.more a { color: var(--ink); }
+
+.job { display: grid; grid-template-columns: 11.5rem 1fr; gap: .2rem 2rem; padding: 1.05rem 0; border-top: 1px solid var(--line); }
+.job:first-of-type { margin-top: 1.4rem; }
+.job dt { color: var(--mute); font-variant-numeric: tabular-nums; }
+.job p { color: var(--mute); max-width: 62ch; }
+
+.wr { margin-top: 1.2rem; }
+.wr li { border-top: 1px solid var(--line); }
+.wr a { display: block; padding: .85rem 0; font-size: 1.15rem; font-weight: 600; text-decoration: none; }
+.wr a:hover { text-decoration: underline; }
+
+@media (max-width: 940px) {
+    .run { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .run .steps { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0 1.5rem; padding-block: .75rem; }
+    .run .query { padding-left: 1.6rem; }
 }
 
-.proofItem {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding-top: 12px;
-    border-top: 1px solid var(--lab-line);
+@media (max-width: 680px) {
+    .run, .two, .pj, .job { grid-template-columns: minmax(0, 1fr); }
+    .run > * + * { padding-left: 1.6rem; }
+    .run .steps { display: block; }
+    .btns { width: 100%; }
+    .btns .btn { flex: 1; }
+    .lane { grid-template-columns: 5.4rem 1fr; }
+    .flow { grid-template-columns: 1fr; gap: 1.5rem; }
+    .flow li:not(:last-child)::after { content: "↓"; right: auto; left: 1rem; bottom: -1.5rem; }
+    .tb { font-size: .8rem; }
+    .tb th { font-size: .78rem; }
+    .tb :is(th, td) { padding-right: .3rem; }
+    .fig svg text { font-size: calc(46px - 4.6vw); }
+    /* Larger letters need clear space: the scale moves left and the curve's name moves above it. */
+    .fig svg .y { text-anchor: end; transform: translateX(34px); }
+    .fig svg .fit { text-anchor: start; transform: translate(-560px, -54px); }
 }
 
-.proofValue {
-    font: 700 32px/1.1 var(--font-body);
-    font-variant-numeric: tabular-nums;
-    color: var(--lab-accent);
-}
-
-.proofLabel {
-    font: 700 16px/1.3 var(--font-body);
-    color: var(--lab-ink);
-}
-
-.proofNote {
-    font: 400 14px/1.45 var(--font-body);
-    color: var(--lab-muted);
-    text-wrap: pretty;
-}
-
-@media (max-width: 699px) {
-    .proofStrip {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
-    }
-}
-
-/* Wide screens: the proof column takes the empty right half of the hero, so the field stays in view. */
-@media (min-width: 1100px) {
-    .fieldIntro {
-        max-width: none;
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
-        column-gap: 64px;
-        align-items: start;
-    }
-
-    .fieldIntro > * {
-        grid-column: 1;
-    }
-
-    .fieldIntro > .proofStrip {
-        grid-column: 2;
-        grid-row: 1 / span 4;
-        grid-template-columns: minmax(0, 1fr);
-        gap: 8px;
-        margin: 12px 0 0;
-    }
-
-    .fieldIntro .proofItem {
-        gap: 2px;
-        padding-top: 8px;
-    }
-
-    .fieldIntro .proofValue {
-        font-size: 28px;
-    }
-
-    .fieldIntro .proofNote {
-        font-size: 13px;
-        line-height: 1.4;
-    }
-
-    #heroSection {
-        padding-top: 32px;
-    }
-}
-
-/* Selected work: four cards that lead with the outcome. */
-.workGrid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-    margin-top: 32px;
-}
-
-.workCard {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border-radius: var(--card-radius);
-    background: var(--lab-panel-solid);
-}
-
-.workArt {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 8 / 5;
-}
-
-.workBody {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 12px;
-    padding: 24px;
-}
-
-.workTitle {
-    margin: 0;
-    font: 700 22px/1.25 var(--font-body);
-    color: var(--lab-ink);
-    text-wrap: balance;
-}
-
-.workOutcome {
-    margin: 0;
-    font: 400 18px/1.45 var(--font-body);
-    color: var(--lab-ink);
-    text-wrap: pretty;
-}
-
-.workContext {
-    margin: 0;
-    font: 400 15px/1.5 var(--font-body);
-    color: var(--lab-muted);
-    text-wrap: pretty;
-}
-
-.workStack {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 16px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    font: 400 14px/1.4 var(--font-data);
-    color: var(--lab-muted);
-}
-
-.workLink {
-    align-self: flex-start;
-    margin-top: auto;
-    padding-top: 4px;
-    font: 700 16px/1.4 var(--font-body);
-    color: var(--lab-accent);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-@media (hover: hover) {
-    .workLink:hover,
-    .workList a:hover {
-        color: var(--lab-accent-hover);
-    }
-}
-
-/* The other projects: a plain list. */
-.workListHeading {
-    margin: 56px 0 8px;
-    font: 700 22px/1.25 var(--font-body);
-    color: var(--lab-ink);
-}
-
-.workList {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.workList > li {
-    display: grid;
-    grid-template-columns: minmax(0, 320px) minmax(0, 1fr) auto;
-    gap: 4px 24px;
-    align-items: baseline;
-    padding: 14px 0;
-    border-top: 1px solid var(--lab-line);
-    font: 400 16px/1.45 var(--font-body);
-    color: var(--lab-muted);
-}
-
-.workListTitle {
-    font-weight: 700;
-    color: var(--lab-ink);
-}
-
-.workList a {
-    color: var(--lab-accent);
-    font-weight: 700;
-    white-space: nowrap;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-@media (max-width: 899px) {
-    .workGrid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .workList > li {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-
-/* One heading system: every section title is Lato 700 at one size. */
-.sectionTitle,
-.contactCopy .sectionTitle {
-    margin: 0 0 24px;
-    font: 700 40px/1.15 var(--font-body);
-    letter-spacing: 0;
-    text-align: left;
-    text-wrap: balance;
-    color: var(--lab-ink);
-}
-
-.section p {
-    text-wrap: pretty;
-}
-
-@media (max-width: 899px) {
-    .sectionTitle,
-    .contactCopy .sectionTitle {
-        font-size: 28px;
-    }
-}
-
-/* The hero field spills 200px past the hero; the work section starts below it. */
-@media (min-width: 900px) {
-    #portfolio {
-        padding-top: 264px;
-    }
-}
-
-/* Collapsed sections under Resume share one look and one gap. */
-#resume .resumeDetails + .resumeDetails {
-    margin-top: 12px;
-}
-
-/* One surface for every card: a hairline, a 16px radius, no shadow. */
-.workCard,
-.resumePriorityCard,
-.testimonialCard,
-.writingCard,
-.contactPanel,
-.resumeDetails,
-body.dark-mode .resumePriorityCard,
-body.dark-mode .testimonialCard,
-body.dark-mode .writingCard,
-body.dark-mode .contactPanel {
-    border: 0;
-    border-radius: var(--card-radius);
-    background: var(--lab-panel-solid);
-    box-shadow: none;
-}
-
-/* Controls are pills. */
-.heroButton,
-.findAskLauncher,
-.navFindButton {
-    border-radius: 999px;
-}
-
-/* Images inside a surface keep a faint edge, so a white diagram still reads as placed. */
-.writingThumb img,
-.workArt {
-    outline: 1px solid rgb(0 0 0 / .08);
-    outline-offset: -1px;
-}
-
-@media (hover: hover) {
-    .resumePriorityCard:hover,
-    .testimonialCard:hover,
-    .writingCard:hover {
-        box-shadow: none;
-        transform: none;
-    }
-}
-
-/* Night: focus rings on the new links use the light accent, so they stay visible on dark cards. */
-body.dark-mode .workCard a:focus-visible,
-body.dark-mode .workList a:focus-visible {
-    outline-color: var(--lab-accent);
-}
-
-/* Fixes from the 2026-11-19 UI flow tests. */
-
-/* The logo keeps to its own column and never runs under the company name. */
-img.resumeIcon {
-    max-width: 100%;
-    height: auto;
-}
-
-/* JSON punctuation is readable on the dark panel. */
-#code,
-.console-content {
-    color: #d4d4d4;
-}
-
-/* Thumbnails show the whole diagram. */
-.writingThumb img {
-    object-fit: contain;
-}
-
-/* Cards in a row end level. */
-.certCard,
-.testimonialCard {
-    height: 100%;
-}
-
-/* The work section begins under the field's overhang, so its anchor lands on the heading. */
-@media (min-width: 900px) {
-    #portfolio {
-        scroll-margin-top: -168px;
-    }
-}
-
-/* Tap targets are at least 44px tall. */
-.workLink,
-.workList a,
-.heroTextLink {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-}
-
-.fieldCastChoices button,
-.fieldSeasonChoices button {
-    min-width: 44px;
-    min-height: 44px;
-}
-
-@media (max-width: 991px) {
-    .navbar-nav .nav-link {
-        display: flex;
-        align-items: center;
-        min-height: 44px;
-    }
-}
-
-/* Small phones: the full resume and the reading carousel get their width back. */
-@media (max-width: 560px) {
-    #resume .resumeDetails {
-        width: 100%;
-        margin-inline: 0;
-    }
-
-    #resume .resumeDetailsInner {
-        padding-inline: 12px;
-    }
-
-    #resume .resumeDetails,
-    #resume .resumeDetailsInner .container,
-    #resume .resumeDetailsInner [class*="col-"],
-    #resume .resumeTimelineWrap {
-        padding-inline: 0;
-    }
-
-    #resume .resumeDetails > summary {
-        padding-inline: 12px;
-    }
-
-    #resume .expertiseCategory {
-        padding: 16px;
-    }
-
-    #resume .resumeDetailsInner .row {
-        margin-inline: 0;
-    }
-
-    .resumeList {
-        padding-left: 20px;
-    }
-}
-
-/* Small labels never drop below 12px. */
-.resumeSkill,
-.readingSignal,
-.certTopic,
-.writingTag {
-    font-size: 12px;
-}
-
-/* Night: links, highlights and icon tiles keep their contrast. */
-body.dark-mode .writingLink {
-    color: var(--lab-accent);
-}
-
-body.dark-mode .accent-success {
-    color: #8fd19e;
-}
-
-body.dark-mode .certIcon {
-    background: var(--lab-bg-soft);
-    color: var(--lab-accent);
-}
-
-/* Without JS the menu cannot open, so it stays open; controls that need JS are hidden. */
-html:not(.js) .navbar-collapse {
-    display: block;
-}
-
-html:not(.js) .navbar-toggler,
-html:not(.js) .navFindButton,
-html:not(.js) #darkModeToggle {
-    display: none;
-}
-
-@media (max-width: 560px) {
-    .bookCarousel {
-        padding: 12px;
-    }
-
-    .bookCarouselShell {
-        padding: 0;
-    }
-}
-
-/* Very small phones: the cover sits above its blurb, not beside it. */
-@media (max-width: 400px) {
-    .bookStage {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        justify-items: center;
-        gap: 12px;
-    }
-
-    .bookStage img {
-        max-width: 100%;
-        height: auto;
-    }
-}
-
-/* An older rule forces 30px side margins with !important; small phones cannot spare them. */
-@media (max-width: 400px) {
-    #resume.resumeSection {
-        margin: 20px 16px !important;
-    }
-}
-
-@media (max-width: 560px) {
-    .readingIntro {
-        padding: 12px;
-    }
-}
-
-/* The thumbnail takes the card's top corners itself, so the card need not clip focus rings. */
-.writingThumb {
-    overflow: hidden;
-    border-radius: var(--card-radius) var(--card-radius) 0 0;
+@media (prefers-reduced-motion: reduce) {
+    .steps .now::before { animation: none; }
+    .sql, .bars i, .gate { transition: none; }
 }

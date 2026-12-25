@@ -1,0 +1,135 @@
+/* Colours, type and shared parts for the homepage, about.html and field.html.
+   These pages load this file instead of site-theme.css; every other page keeps site-theme.css. */
+:root {
+    color-scheme: light;
+    --ground: #f6f4ee;
+    --card: #efece4;
+    --card2: #e4e0d5;
+    --ink: #1f2a2a;
+    --body: #34403d;
+    --mute: #56625e;
+    --line: #dcd7c9;
+    --acc: #2f5d50;
+    --onacc: #f6f4ee;
+    --soft: #dde6dc;
+    --bar: #c3c5b8;
+    --hide: #4a5552;
+    --onhide: #f6f4ee;
+    --logo: var(--card2);
+
+    /* The names motion.css, guide-widget.css, log.css and portfolio-field.css read. */
+    --accent: var(--acc);
+    --focus: var(--acc);
+    --surface: var(--card);
+    --surface-2: var(--card2);
+    --color-muted: var(--mute);
+    --lab-ink: var(--ink);
+    --lab-muted: var(--mute);
+    --lab-line: var(--line);
+    --lab-line-strong: var(--mute);
+    --lab-accent: var(--acc);
+    --lab-accent-hover: var(--ink);
+    --radius-control: 8px;
+    --font-body: "Schibsted Grotesk", system-ui, sans-serif;
+    --font-display: "Pixelify Sans", ui-monospace, monospace;
+    --font-data: "Spline Sans Mono", ui-monospace, monospace;
+
+    /* Easing and timing, the same values as site-theme.css. */
+    --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-inout-quart: cubic-bezier(.77, 0, .175, 1);
+    --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+    --dur-press: 100ms;
+    --dur-hover: 160ms;
+    --dur-ui: 240ms;
+    --dur-enter: 500ms;
+    --step: 80ms;
+}
+
+/* On the root, not the body: motion.css draws on html as well. */
+:root:has(body.dark-mode) {
+    color-scheme: dark;
+    --ground: #161514;
+    --card: #201f1d;
+    --card2: #2b2927;
+    --ink: #ece9e4;
+    --body: #d6d2cb;
+    --mute: #a8a29a;
+    --line: #35322e;
+    --acc: #cf9265;
+    --onacc: #161514;
+    --soft: #3a3029;
+    --bar: #4a4641;
+    --hide: #4a4641;
+    --onhide: #c9c4bc;
+    --logo: #8d867c;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+    :root { --ease-spring: linear(0, 0.006, 0.025 2.8%, 0.101 6.1%, 0.539 18.9%, 0.721 25.3%, 0.849 31.5%, 0.937 38.1%, 0.968 41.8%, 0.991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001); }
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+body { margin: 0; font: 400 1.0625rem/1.55 var(--font-body); color: var(--ink); background: var(--ground); }
+h1, h2, h3, p, ol, ul, dl, dd, pre, figure { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h1, h2, h3 { text-wrap: balance; letter-spacing: -.022em; line-height: 1.06; }
+h2 { font-size: clamp(1.8rem, 3.6vw, 2.75rem); font-weight: 600; margin-bottom: .7rem; }
+h3 { font-size: clamp(1.3rem, 2.1vw, 1.65rem); font-weight: 700; line-height: 1.18; margin-bottom: .6rem; }
+a { color: inherit; text-underline-offset: .2em; }
+section { padding: clamp(3.2rem, 7vw, 6rem) 0 0; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.w { max-width: 1200px; margin: 0 auto; padding: 0 clamp(1.15rem, 4vw, 3rem); }
+.skip { position: absolute; top: -5rem; left: 1rem; z-index: 20; background: var(--card); padding: .5rem 1rem; }
+.skip:focus { top: .6rem; }
+
+/* Header, the same on all three pages. */
+.nav { display: flex; align-items: center; gap: .6rem 1.6rem; padding: 1.1rem 0; flex-wrap: wrap; }
+.nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .95rem; font-weight: 500; text-decoration: none; }
+.nav a:hover { text-decoration: underline; }
+.nav .who { gap: .55rem; margin-right: auto; font-size: inherit; font-weight: 700; }
+.who svg { height: 44px; width: 40px; background: var(--logo); border-radius: 10px; padding: 4px 2px 0; }
+.nav button { min-height: 44px; padding: .6rem 1rem; border: 0; border-radius: 999px; background: var(--card); color: var(--ink); cursor: pointer; }
+.nav button svg { display: block; }
+
+/* A link that stands on its own, tall enough to tap. */
+.go { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.8rem; margin-top: 1rem; }
+
+.btn { font: 600 1rem/1 var(--font-body); min-height: 46px; padding: .85rem 1.35rem; border: 0; border-radius: 999px; background: var(--acc); color: var(--onacc); cursor: pointer; }
+.btn.alt { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--mute); }
+@media (hover: hover) {
+    .btn:hover { filter: brightness(1.12); }
+    .btn.alt:hover { background: var(--card); filter: none; }
+}
+
+.end { background: var(--card); margin-top: clamp(3.5rem, 7vw, 6rem); padding: clamp(2.6rem, 5vw, 4.2rem) 0; }
+.end p { color: var(--mute); max-width: 52ch; }
+
+/* Controls that need JavaScript stay out of the way without it. */
+html:not(.js) :is([data-theme-toggle], [data-find-ask-trigger]) { display: none; }
+
+@media (max-width: 680px) {
+    .nav a:not(.who, .keep) { display: none; }
+}
+
+/* The search dialog, Ask launcher and chat window, with the colours site-theme.css gives them. */
+body.dark-mode :is(.findAskDialog, .findAskFoot) { background: #201f1d; color: #ece9e4; border-color: #3a3733; }
+body.dark-mode .findAskResults { background: #201f1d; }
+body.dark-mode :is(.findAskForm input, .findAskSuggestions button) { background: #2b2927; color: #ece9e4; border-color: #3a3733; }
+body.dark-mode .findAskSource:is(:hover, :focus-visible) { background: #32302d; }
+body.dark-mode :is(.findAskEyebrow, .findAskLabel, .findAskSource small, .findAskClose) { color: #cf9265; }
+body.dark-mode :is(.findAskModes, .findAskResults, .findAskSource, .findAskFoot) { border-color: #3a3733; }
+body.dark-mode .findAskForm button { background: #cf9265; color: #161514; }
+body.dark-mode .findAskForm button:hover { background: #fff; }
+.findAskForm input { border-radius: 999px; }
+body.dark-mode .findAskLauncher { background: #201f1d; color: #ece9e4; border-color: #6a655f; }
+body.dark-mode .findAskLauncher:hover { background: #2b2927; }
+body:not(.dark-mode) .findAskLauncher { background: #efece4; color: #2b2927; border-color: #dcd7c9; }
+body:not(.dark-mode) .findAskLauncher small { color: #3a3733; }
+body:not(.dark-mode) :is(.findAskLauncher, .chatOverlayActions *):focus-visible { outline-color: #2f5d50; }
+body:not(.dark-mode) .chatOverlay { background: #f8f9fa; color: #2b2927; border-color: #b9c5ce; }
+body:not(.dark-mode) .chatOverlayBar { background: #e9edf0; color: #2b2927; border-color: #c5d0d6; }
+body:not(.dark-mode) :is(.chatOverlayActions a, .chatOverlayActions button) { color: #3a3733; }
+body:not(.dark-mode) .chatOverlay iframe { background: #f8f9fa; }

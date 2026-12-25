@@ -2,334 +2,324 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
+import { demo } from "../data/agent-demo.mjs";
 
-// The selling homepage (docs/superpowers/specs/2026-11-19-sell-homepage-design.md):
-// short, one visual system, results on the first screen.
+// The paused-agent homepage: a demo agent that stops for review, four projects, experience and writing.
+// Every check below has a name; a failure prints that name.
 const require = createRequire(import.meta.url);
 const { chromium } = require(
   process.env.PLAYWRIGHT_MODULE ||
     "/Users/kootony/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
 );
 const base = process.env.SITE_BASE_URL || "http://localhost:8000";
-const squash = (t) => t.replace(/\s+/g, " ").trim();
+const root = new URL("..", import.meta.url);
 // Reads any CSS colour as 0-255 RGBA by painting it on a 1px canvas. Runs in the page.
 const HELPERS = `
 window.__rgba = (c) => { const x = document.createElement("canvas").getContext("2d"); x.clearRect(0,0,1,1); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data]; };
 window.__lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-// Contrast of an element's text against the first opaque background behind it.
+window.__ratio = (p, q) => { const [a, b] = [__lum(p), __lum(q)].sort((x, y) => y - x); return (a + 0.05) / (b + 0.05); };
+window.__bg = (el) => { for (let e = el; e; e = e.parentElement) { const c = __rgba(getComputedStyle(e).backgroundColor); if (c[3] > 250) return c; } return [255, 255, 255, 255]; };
+window.__opacity = (el) => { let o = 1; for (let e = el; e; e = e.parentElement) o *= getComputedStyle(e).opacity; return o; };
+// Contrast of an element's text against the first opaque background behind it, faded by every opacity above it.
 window.__contrast = (el) => {
-  const fg = __rgba(getComputedStyle(el).color);
-  let bg = [246, 244, 238, 255];
-  for (let e = el; e; e = e.parentElement) { const c = __rgba(getComputedStyle(e).backgroundColor); if (c[3] > 250) { bg = c; break; } }
-  const [a, b] = [__lum(fg), __lum(bg)].sort((x, y) => y - x);
-  return (a + 0.05) / (b + 0.05);
-};`;
+  const cs = getComputedStyle(el), bg = __bg(el), fg = __rgba(el.closest("svg") ? cs.fill : cs.color);
+  const a = fg[3] / 255 * __opacity(el);
+  return __ratio(fg.map((v, i) => v * a + bg[i] * (1 - a)), bg);
+};
+// Every element with visible text of its own, outside closed dialogs.
+window.__texts = () => [...document.querySelectorAll("body *")].filter((el) => !el.closest("dialog, script, style, noscript") && el.getClientRects().length && __opacity(el) > 0 && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+window.__name = (el) => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + " " + el.textContent.trim().replace(/\\s+/g, " ").slice(0, 30);
+window.__running = (sel) => document.querySelector(sel).getAnimations({ subtree: true }).filter((a) => a.playState === "running").length;
+`;
 
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" });
-const open = async (opts = {}, night = false) => {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce", ...opts });
+// Pages load one at a time and are then measured in parallel: a plain http.server drops connections when many load at once.
+let loading = Promise.resolve();
+const open = async ({ night = false, width = 1440, height = 900, motion = false, hash = "", before, ...opts } = {}) => {
+  const ctx = await browser.newContext({ viewport: { width, height }, reducedMotion: motion ? "no-preference" : "reduce", ...opts });
   if (opts.javaScriptEnabled !== false) await ctx.addInitScript(HELPERS);
   if (night) await ctx.addInitScript(() => localStorage.setItem("darkMode", "enabled"));
   const page = await ctx.newPage();
-  await page.goto(base + "/");
+  await before?.(page);
+  const load = loading.then(() => page.goto(`${base}/${hash}`));
+  loading = load.catch(() => {});
+  await load;
+  await page.evaluate(() => document.fonts.ready.then(() => {}));
   return page;
 };
-try {
-  const page = await open();
+const buttons = (p) => p.locator("#btns button").allTextContents();
+const bars = (p) => p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#bars [data-k]")].map((r) => [r.dataset.k, [Number(getComputedStyle(r.querySelector("i")).getPropertyValue("--v")), r.querySelector(".v").textContent.trim()]])));
+const expected = (days, plus = "") => Object.fromEntries(Object.entries(days).map(([k, v]) => [k, [v, `${v}${plus} days`]]));
+const sql = (p) => p.locator("#sql").evaluate((el) => [el.textContent, el.querySelector("mark")?.textContent]);
+const message = (p, text) => p.locator("#msg").filter({ hasText: text }).waitFor({ timeout: 5000 });
+const FIRST_PAUSE = "South looks fastest, but check this first.";
 
-  // No sideways scroll.
-  for (const width of [320, 390, 768, 899, 900, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.waitForTimeout(150);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), false, `no sideways scroll at ${width}`);
-  }
-  await page.setViewportSize({ width: 1440, height: 900 });
-
-  // Hero: one claim, then the proof numbers on the first screen.
-  const hero = await page.evaluate(() => ({
-    line: document.querySelector(".title-line")?.textContent ?? "",
-    gone: [".heroSubtitle", ".heroPositioning", ".proofSection"].filter((s) => document.querySelector(s)),
-    inHero: !!document.querySelector("#heroSection #proof"),
-    items: document.querySelectorAll("#proof .proofItem").length,
-    complete: [...document.querySelectorAll("#proof .proofItem")].every((li) => li.querySelector(".proofValue") && li.querySelector(".proofLabel")),
-    nums: getComputedStyle(document.querySelector("#proof .proofValue") ?? document.body).fontVariantNumeric,
-    values: [...document.querySelectorAll("#proof .proofValue")].map((el) => el.textContent.trim()),
-    body: document.body.textContent,
-  }));
-  assert.deepEqual(hero.values, ["0.86s", "~90%", "RAG"], "proof values");
-  assert.equal(squash(hero.line), "I build AI and quant systems whose results you can check.", "hero claim");
-  assert.deepEqual(hero.gone, [], "old hero copy and the proof section are gone");
-  assert.ok(hero.inHero && hero.items === 3 && hero.complete, "three proof items sit in the hero");
-  assert.match(hero.nums, /tabular-nums/, "proof numbers use tabular figures");
-  for (const text of ["6.09 seconds", "Approximate field-level accuracy on a project-scoped sanitized evaluation sample; not a production benchmark."]) {
-    assert.equal(squash(hero.body).split(text).length - 1, 1, `"${text}" appears once`);
-  }
-  for (const [width, height, max] of [[1440, 900, 900], [390, 844, 1700]]) {
-    await page.setViewportSize({ width, height });
-    await page.waitForTimeout(200);
-    const bottom = await page.evaluate(() => document.querySelector("#proof .proofValue").getBoundingClientRect().bottom + scrollY);
-    assert.ok(bottom <= max, `first proof number ends at ${Math.round(bottom)}px at ${width}; limit ${max}`);
-  }
-  await page.setViewportSize({ width: 1440, height: 900 });
-  const contrast = async (selector, night) => {
-    const p = await open({}, night);
-    const worst = await p.evaluate((sel) => {
-      const els = [...document.querySelectorAll(sel)].filter((el) => el.getBoundingClientRect().height > 0);
-      return els.length ? Math.min(...els.map((el) => __contrast(el))) : 0; // nothing matched: fail, never pass on an empty set
-    }, selector);
-    await p.context().close();
-    return worst;
-  };
-  for (const night of [false, true]) {
-    const c = await contrast("#proof .proofValue, #proof .proofLabel, #proof .proofNote", night);
-    assert.ok(c >= 4.5, `proof text contrast ${c.toFixed(2)} (${night ? "night" : "day"})`);
-  }
-
-  // Work: four featured cards that lead with an outcome, then the rest as a plain list.
-  const FEATURED = ["Agentic Healthcare Analytics Chatbot", "Self-RL & RAG Extraction Pipelines", "Fixed Income Analytics: Yield Curve Modeling", "Judicial Analytics: Legal NLP"];
-  const OTHERS = ["IBKR Mean-Reversion Trading Prototype", "RentLock: Smart Contract Escrow dApp", "Smoodee: Sustainable Food Tech Startup", "Loan Default Analytics Pipeline", "FairTracker: Event Management & Analytics Platform", "WelfareHome: Social Impact Web Platform", "Black-Scholes Options Analytics Dashboard"];
-  const readWork = (p) => p.evaluate(async () => {
-    // Lazy images only load near the viewport: load them eagerly, with a time limit so nothing can hang.
-    await Promise.all([...document.querySelectorAll(".workCard img")].map((img) => { img.loading = "eager"; return Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 3000))]); }));
-    return {
-      cards: [...document.querySelectorAll(".workGrid .workCard")].map((c) => ({
-        title: c.querySelector(".workTitle")?.textContent.trim(),
-        img: [...c.querySelectorAll("img")].map((i) => [i.getAttribute("alt"), i.naturalWidth, i.naturalHeight]),
-        parts: [".workOutcome", ".workContext", ".workStack"].map((s) => c.querySelectorAll(s).length),
-        links: c.querySelectorAll("a").length,
-        h: c.getBoundingClientRect().height,
-        overflow: [...c.querySelectorAll("*")].some((el) => el.getBoundingClientRect().right > c.getBoundingClientRect().right + 0.5),
-        style: [getComputedStyle(c).borderRadius, getComputedStyle(c).borderColor, getComputedStyle(c).boxShadow].join("|"),
-      })),
-      rows: [...document.querySelectorAll(".workList > li")].map((li) => ({ title: li.querySelector(".workListTitle")?.textContent.trim(), links: li.querySelectorAll("a").length, h: li.getBoundingClientRect().height, img: li.querySelectorAll("img").length })),
-      old: [".projectDeck", "#filter", ".filterItem", "#portfolio .pixelFrame", ".evidenceLabel"].filter((s) => document.querySelector(s)),
+const checks = {
+  async structure() {
+    const p = await open();
+    const r = await p.evaluate(() => ({
+      h1: [...document.querySelectorAll("h1")].map((el) => el.textContent.trim()),
+      sections: ["portfolio", "resume", "writing", "contact"].filter((id) => document.getElementById(id)),
+      urls: [...document.querySelectorAll("script[src], link[rel=stylesheet]")].map((el) => el.src || el.href),
       body: document.body.textContent,
+      words: document.body.innerText.split(/\s+/).filter(Boolean).length,
+    }));
+    assert.deepEqual(r.h1, ["I build AI agents that stop and ask before they answer."], "one h1");
+    assert.deepEqual(r.sections, ["portfolio", "resume", "writing", "contact"], "sections");
+    assert.deepEqual(r.urls.filter((u) => /jquery|bootstrap|fancybox|fontawesome|all\.min|typed/i.test(u)), [], "no old libraries");
+    assert.ok(!r.body.includes("Start month"), "no open question on the page");
+    assert.ok(r.words <= 1200, `${r.words} visible words; budget 1200`);
+  },
+
+  // Keyboard only: Tab to each choice and press Enter.
+  async "demo outcomes"() {
+    const p = await open({ motion: true });
+    const choose = async (label, result) => {
+      for (let i = 0; i < 40 && (await p.evaluate(() => document.activeElement.textContent)) !== label; i++) await p.keyboard.press("Tab");
+      assert.equal(await p.evaluate(() => document.activeElement.textContent), label, `Tab reaches "${label}"`);
+      await p.keyboard.press("Enter");
+      const focus = () => p.evaluate(() => document.getElementById("gate").contains(document.activeElement));
+      assert.ok(await focus(), `focus stays in the gate straight after "${label}"`);
+      await message(p, result);
+      assert.ok(await focus(), `focus is in the gate once "${result}" shows`);
     };
-  });
-  const work = await readWork(page);
-  assert.deepEqual(work.cards.map((c) => c.title), FEATURED, "four featured cards, in order");
-  for (const c of work.cards) {
-    assert.deepEqual(c.img, [["", 800, 500]], `${c.title}: one decorative 800x500 image`);
-    assert.deepEqual(c.parts, [1, 1, 1], `${c.title}: outcome, context and stack`);
-    assert.equal(c.links, 1, `${c.title}: one link`);
-  }
-  assert.equal(new Set(work.cards.map((c) => c.style)).size, 1, "every card shares one radius, border and shadow");
-  assert.deepEqual(work.rows.map((r) => r.title), OTHERS, "the other seven projects are a list");
-  assert.ok(work.rows.every((r) => r.links <= 1 && r.img === 0), "list rows are text with at most one link");
-  assert.equal(work.rows.filter((r) => r.links === 1).length, 3, "the three rows with a live public page link to it");
-  assert.deepEqual(work.old, [], "deck, filters, pixel card frames and evidence labels are gone");
-  for (const label of ["Does not claim", "Full label", "Report added"]) assert.ok(!work.body.includes(label), `"${label}" is off the homepage`);
-  {
+    await message(p, FIRST_PAUSE);
+    await p.locator("#btns button").first().waitFor();
+    assert.equal(await p.locator("#msg").getAttribute("aria-live"), "polite", "the message is announced");
+    assert.equal(await p.evaluate(() => document.activeElement === document.body), true, "the opening replay does not take focus");
+    assert.deepEqual(await buttons(p), ["Send it back", "Approve"], "two choices");
+    await choose("Approve", "Delivered with its warning attached");
+    await choose("Send it back instead", "You were right to send it back");
+    assert.equal((await bars(p)).South[1], "54+ days", "South after everyone is counted");
+    await choose("Approve", "Delivered, with your correction on record");
+    await choose("Start over", FIRST_PAUSE);
+    assert.deepEqual(await buttons(p), ["Send it back", "Approve"], "back at the first pause");
+    await choose("Send it back", "You were right to send it back");
+  },
+
+  async "demo numbers"() {
+    const p = await open();
+    assert.deepEqual(await bars(p), expected(demo.first.days), "first bars");
+    assert.deepEqual(await sql(p), [demo.first.sql, demo.first.mark], "first SQL and its highlight");
+    const text = await p.locator("#demo").textContent();
+    for (const part of [`Ran it on ${demo.total} referrals`, `I left out ${demo.open.total} patients who are still waiting, and ${demo.open.South} of them are at South.`]) assert.ok(text.includes(part), `"${part}" is shown`);
+    await p.locator("#btns button", { hasText: "Send it back" }).click();
+    await message(p, "You were right to send it back");
+    assert.deepEqual(await bars(p), expected(demo.rerun.days, "+"), "rerun bars");
+    assert.deepEqual(await sql(p), [demo.rerun.sql, demo.rerun.mark], "rerun SQL and its highlight");
+  },
+
+  async "one rerun"() {
+    const p = await open({ motion: true });
+    await p.locator("#btns button").first().waitFor();
+    await p.evaluate(() => {
+      window.__runs = [];
+      new MutationObserver(() => window.__runs.push(document.getElementById("msg").textContent)).observe(document.getElementById("msg"), { childList: true, characterData: true, subtree: true });
+      const send = document.querySelector("#btns button");
+      send.click();
+      send.click();
+    });
+    await message(p, "You were right to send it back");
+    await p.waitForTimeout(2500);
+    assert.equal(await p.evaluate(() => window.__runs.filter((t) => t.startsWith("You were right")).length), 1, "two clicks, one result");
+  },
+
+  async timing() {
+    const p = await open({
+      motion: true,
+      before: (page) => page.addInitScript(() => new MutationObserver((_, o) => { if (document.querySelector("#btns button")) { window.__pausedAt = performance.now(); o.disconnect(); } }).observe(document, { childList: true, subtree: true })),
+    });
+    await p.locator("#btns button").first().waitFor({ timeout: 5000 });
+    const wait = await p.evaluate(() => window.__pausedAt - performance.getEntriesByType("navigation")[0].loadEventEnd);
+    assert.ok(wait <= 3000, `the pause appears ${Math.round(wait)}ms after load; limit 3000`);
+    assert.ok(await p.evaluate(() => __running("#demo")) > 0, "the waiting step pulses");
+    await p.waitForFunction(() => performance.now() - window.__pausedAt >= 5000);
+    assert.equal(await p.evaluate(() => __running("#demo")), 0, "nothing in the demo still moves 5s after the pause");
+  },
+
+  async race() {
+    const p = await open({ motion: true });
+    const again = p.locator("#again");
+    const label = (text) => again.filter({ hasText: new RegExp(`^${text}$`) }).waitFor({ timeout: 8000 });
+    const widths = () => p.evaluate(() => [...document.querySelectorAll("#race i")].map((i) => Math.round(100 * i.getBoundingClientRect().width / i.parentElement.getBoundingClientRect().width)));
+    await again.scrollIntoViewIfNeeded();
+    await label("Stop");
+    assert.equal(await p.evaluate(() => __running("#race")), 2, "both bars run");
+    await again.click();
+    await label("Run it again");
+    assert.equal(await p.evaluate(() => __running("#race")), 0, "Stop stops the bars");
+    assert.deepEqual(await widths(), [100, 14], "stopped bars rest at full length");
+    await again.click();
+    await label("Stop");
+    await label("Run it again"); // left alone, the slow bar ends after 6.09s
+    assert.equal(await p.evaluate(() => __running("#race")), 0, "the bars end by themselves");
+  },
+
+  async "no script"() {
+    const cases = { "JavaScript off": { javaScriptEnabled: false }, "agent-demo.mjs blocked": { before: (page) => page.route("**/agent-demo.mjs", (r) => r.abort()) } };
+    await Promise.all(Object.entries(cases).map(async ([name, opts]) => {
+      const p = await open({ motion: true, ...opts });
+      for (const text of ["Which clinic treats patients fastest after a referral?", FIRST_PAUSE, `I left out ${demo.open.total} patients`]) assert.ok(await p.locator("#demo").getByText(text).isVisible(), `${name}: "${text}" is visible`);
+      assert.ok(await p.locator("#sql").isVisible(), `${name}: the SQL is visible`);
+      assert.deepEqual(await sql(p), [demo.first.sql, demo.first.mark], `${name}: the SQL`);
+      assert.deepEqual(await bars(p), expected(demo.first.days), `${name}: the bars`);
+      assert.ok((await p.locator("#bars i").evaluateAll((els) => els.map((i) => i.getBoundingClientRect().width))).every((w) => w > 20), `${name}: the bars have length`);
+      assert.deepEqual(await buttons(p), [], `${name}: no buttons that do nothing`);
+      assert.equal(await p.locator("#again").isVisible(), false, `${name}: no dead race button`);
+    }));
+  },
+
+  async "reduced motion"() {
+    const p = await open();
+    assert.deepEqual(await buttons(p), ["Send it back", "Approve"], "the paused state shows at once");
+    const r = await p.evaluate(() => ({ moving: document.getAnimations().filter((a) => a.playState === "running" && a.timeline === document.timeline).length, bars: [...document.querySelectorAll("#bars i")].map((i) => Math.round(58 * i.getBoundingClientRect().width / i.parentElement.getBoundingClientRect().width)), race: [...document.querySelectorAll("#race i")].map((i) => Math.round(100 * i.getBoundingClientRect().width / i.parentElement.getBoundingClientRect().width)) }));
+    assert.deepEqual(r, { moving: 0, bars: Object.values(demo.first.days), race: [100, 14] }, "nothing moves and every bar is at its final length");
+  },
+
+  async layout() {
+    await Promise.all([[320, 640], [390, 844], [768, 1024], [1024, 768], [1440, 900]].map(async ([width, height]) => {
+      const p = await open({ width, height });
+      const r = await p.evaluate(() => {
+        const box = document.getElementById("sql");
+        return { sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth, tall: document.documentElement.scrollHeight, choices: [...document.querySelectorAll("#btns button")].map((b) => b.getBoundingClientRect()).every((b) => b.top >= 0 && b.bottom <= innerHeight), sql: { scrolls: box.scrollWidth > box.clientWidth, overflow: getComputedStyle(box).overflowX, tab: box.tabIndex, page: box.getBoundingClientRect().right <= innerWidth } };
+      });
+      assert.equal(r.sideways, false, `no sideways page scroll at ${width}`);
+      assert.ok(r.sql.page, `the SQL box stays on screen at ${width}`);
+      if (width === 320) assert.deepEqual([r.sql.scrolls, r.sql.overflow, r.sql.tab], [true, "auto", 0], "at 320 the SQL scrolls in its own box, which the keyboard reaches");
+      if (width === 1440) assert.ok(r.choices, "both choices are fully in view at 1440x900");
+      const max = { 390: 7500, 1440: 5500 }[width];
+      if (max) assert.ok(r.tall <= max, `the page is ${r.tall}px tall at ${width}; budget ${max}`);
+    }));
+  },
+
+  // Every stage of the demo, with the page clock held still so nothing is mid-change.
+  async contrast() {
+    await Promise.all([false, true].map(async (night) => {
+      const p = await open({ night, motion: true, before: async (page) => { await page.clock.install({ time: 0 }); await page.clock.pauseAt(1000); } });
+      const worst = async (stage) => {
+        await p.waitForTimeout(900); // CSS transitions use real time
+        const low = await p.evaluate(() => __texts().map((el) => [__contrast(el), __name(el)]).filter(([c]) => c < 4.5).map(([c, n]) => `${n} ${c.toFixed(2)}`));
+        assert.deepEqual(low, [], `text contrast, ${night ? "night" : "day"}, ${stage}`);
+      };
+      const click = (label) => p.locator("#btns button", { hasText: label }).first().click();
+      assert.equal(await p.locator("#steps .todo").count(), 3, "three steps still to come at the start");
+      await worst("working");
+      await p.clock.runFor(1000);
+      await worst("SQL written");
+      await p.clock.runFor(2000);
+      await worst("paused");
+      await click("Approve");
+      await worst("approved");
+      await click("Send it back");
+      await worst("rerunning");
+      await p.clock.runFor(2000);
+      await worst("rerun paused");
+      await click("Approve");
+      await worst("delivered");
+      assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), night ? "rgb(22, 21, 20)" : "rgb(246, 244, 238)", "page background");
+    }));
+  },
+
+  async "tap targets and text size"() {
+    await Promise.all([[390, 844], [320, 640], [768, 1024], [1440, 900]].map(async ([width, height]) => {
+      const p = await open({ width, height, isMobile: width < 768, hasTouch: width < 768 });
+      await p.locator(".findAskLauncher").waitFor();
+      const r = await p.evaluate(() => ({
+        // Links inside a sentence are exempt; the skip link is off screen until focused.
+        small: [...document.querySelectorAll("a, button")].filter((el) => el.getClientRects().length && !el.closest("dialog") && !el.matches(".skip") && !(el.closest("p") && el.closest("p").textContent.trim() !== el.textContent.trim())).filter((el) => { const b = el.getBoundingClientRect(); return b.height < 43.5 || b.width < 43.5; }).map((el) => { const b = el.getBoundingClientRect(); return `${__name(el)} ${Math.round(b.width)}x${Math.round(b.height)}`; }),
+        // SVG text is scaled with its drawing, so measure it as drawn.
+        tiny: __texts().map((el) => [parseFloat(getComputedStyle(el).fontSize) * (el.closest("svg") ? el.getScreenCTM().a : 1), __name(el)]).filter(([s]) => s < 12).map(([s, n]) => `${n} ${s.toFixed(1)}px`),
+      }));
+      if (width < 768) assert.deepEqual(r.small, [], `tap targets are at least 44px at ${width}`);
+      assert.deepEqual(r.tiny, [], `no text under 12px at ${width}`);
+    }));
+  },
+
+  async "keyboard focus"() {
+    await Promise.all([false, true].map(async (night) => {
+      const p = await open({ night });
+      await p.locator(".findAskLauncher").waitFor();
+      const stops = [];
+      for (let i = 0; i < 80; i++) {
+        await p.keyboard.press("Tab");
+        const stop = await p.evaluate(() => {
+          const el = document.activeElement;
+          if (el === document.body || el.dataset.seen) return null;
+          el.dataset.seen = "1";
+          const cs = getComputedStyle(el);
+          return { name: __name(el), cls: el.className, id: el.id, theme: el.matches("[data-theme-toggle]"), ring: cs.outlineStyle === "none" || parseFloat(cs.outlineWidth) < 2 ? 0 : __ratio(__rgba(cs.outlineColor), __bg(el.parentElement)) };
+        });
+        if (!stop) break;
+        stops.push(stop);
+      }
+      const label = night ? "night" : "day";
+      assert.match(stops[0].name, /Skip to content$/, "the first Tab stop is the skip link");
+      assert.ok(stops.length >= 25 && stops.some((s) => s.cls === "findAskLauncher") && stops.some((s) => s.theme) && stops.some((s) => s.id === "sql"), `Tab reaches the whole page (${stops.length} stops, ${label})`);
+      assert.deepEqual(stops.filter((s) => s.ring < 3).map((s) => `${s.name} ${s.ring.toFixed(2)}`), [], `focus rings are at least 3:1 (${label})`);
+    }));
+  },
+
+  async "links without script"() {
     const p = await open({ javaScriptEnabled: false });
-    const off = await readWork(p);
-    assert.ok(off.cards.length === 4 && off.cards.every((c) => c.h > 0) && off.rows.length === 7 && off.rows.every((r) => r.h > 0), "cards and list show without JS");
-    await p.context().close();
-  }
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.waitForTimeout(200);
-  assert.ok((await readWork(page)).cards.every((c) => !c.overflow), "card content stays inside the card at 320px");
-  await page.setViewportSize({ width: 1440, height: 900 });
-  for (const night of [false, true]) {
-    const c = await contrast(".workCard .workTitle, .workCard .workOutcome, .workCard .workContext, .workCard .workStack li, .workCard a, .workList li, .workList a", night);
-    assert.ok(c >= 4.5, `work text contrast ${c.toFixed(2)} (${night ? "night" : "day"})`);
-  }
-
-  // One heading system, and no chapters.
-  for (const [width, size] of [[1440, "40px"], [390, "28px"]]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.waitForTimeout(200);
-    const heads = await page.evaluate(() => ({
-      chapters: document.querySelectorAll(".chapter").length,
-      h2: [...document.querySelectorAll("h2:not(.fieldToolbarTitle)")].filter((el) => el.getBoundingClientRect().height > 0).map((el) => { const cs = getComputedStyle(el); return [el.textContent.trim().slice(0, 24), cs.fontFamily.split(",")[0].replace(/"/g, ""), cs.fontWeight, cs.fontSize, cs.textWrap ?? cs.textWrapStyle].join("|"); }),
-      prose: [...document.querySelectorAll(".section p")].filter((el) => !/pretty/.test(getComputedStyle(el).textWrap ?? getComputedStyle(el).textWrapStyle)).length,
-    }));
-    assert.equal(heads.chapters, 0, "no chapters");
-    assert.ok(heads.h2.length >= 5, "section headings found");
-    for (const h of heads.h2) assert.match(h, new RegExp(`\\|Lato\\|700\\|${size}\\|balance$`), `heading "${h}" is Lato 700 ${size}, balanced`);
-    assert.equal(heads.prose, 0, "section paragraphs wrap pretty");
-  }
-  await page.setViewportSize({ width: 1440, height: 900 });
-
-  // Short page: six nav links; Reading and Certifications are closed sections under Resume.
-  const tail = await page.evaluate(() => ({
-    nav: [...document.querySelectorAll("#navbarNav .nav-link")].map((el) => el.textContent.trim()),
-    folded: ["reading", "certifications"].map((id) => { const el = document.getElementById(id); return [el?.tagName, el?.open, !!el?.closest("#resume"), !!el?.querySelector("summary")?.textContent.trim()]; }),
-  }));
-  assert.deepEqual(tail.nav, ["Projects", "Writing", "Research", "Find", "Resume", "Contact"], "six nav links");
-  for (const f of tail.folded) assert.deepEqual(f, ["DETAILS", false, true, true], "folded section is a closed, titled <details> inside Resume");
-  // Every link to a homepage anchor, from any tracked page or script, still has a target.
-  const root = new URL("..", import.meta.url);
-  const ids = new Set(await page.evaluate(() => [...document.querySelectorAll("[id]")].map((el) => el.id)));
-  // research/ pages link to their own index.html, so they are skipped.
-  for (const f of execFileSync("git", ["ls-files", "*.html"], { cwd: root, encoding: "utf8" }).trim().split("\n").filter((f) => !f.startsWith("research/"))) {
-    const src = fs.readFileSync(new URL(f, root), "utf8");
-    const links = f === "index.html" ? /href="#([\w-]+)"/g : /href="(?:\.\.\/)?index\.html#([\w-]+)"/g;
-    for (const [, id] of src.matchAll(links)) assert.ok(ids.has(id), `${f} links to homepage #${id}, which is missing`);
-  }
-  // Nav anchors land on their sections, below the fixed nav.
-  for (const id of ["portfolio", "writing", "resume", "contact"]) {
-    await page.locator(`a.nav-link[href="#${id}"]`).click();
-    let last = -1;
-    for (let i = 0; i < 40; i++) { // smooth scrolling: wait until the position stops moving
-      await page.waitForTimeout(150);
-      const y = await page.evaluate(() => scrollY);
-      if (y === last) break;
-      last = y;
+    assert.equal(await p.locator("button:visible").count(), 0, "buttons that need JavaScript are hidden");
+    for (const id of ["portfolio", "resume", "writing", "contact"]) {
+      await p.locator(`nav a[href="#${id}"]`).click();
+      const { top, atBottom } = await p.evaluate((i) => ({ top: document.getElementById(i).getBoundingClientRect().top, atBottom: Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1 }), id);
+      assert.ok(Math.abs(top) <= 2 || (atBottom && top > 0 && top < 900), `#${id} lands after its nav link (top ${Math.round(top)})`);
     }
-    const { top, atBottom } = await page.evaluate((i) => ({ top: document.getElementById(i).getBoundingClientRect().top, atBottom: Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1 }), id);
-    assert.ok((top >= -1 && top <= 120) || (atBottom && top < 900), `#${id} lands after its nav link (top ${Math.round(top)})`);
-  }
-  // A closed section reopens from an in-page link even when the hash has not changed.
-  {
-    const p = await open();
-    await p.goto(`${base}/#reading`);
-    await p.waitForTimeout(300);
-    await p.evaluate(() => { document.getElementById("reading").open = false; });
-    await p.locator('.fieldFallbackLinks a[href="#reading"]').evaluate((a) => a.click());
-    await p.waitForTimeout(200);
-    assert.equal(await p.evaluate(() => document.getElementById("reading").open), true, "an in-page link reopens #reading");
-    await p.context().close();
-  }
-  // Night: the focus ring on a card link is visible against the card (3:1 or better).
-  {
-    const p = await open({}, true);
-    const link = p.locator(".workCard a").first();
-    await link.scrollIntoViewIfNeeded();
-    await p.keyboard.press("Tab");
-    await link.focus();
-    const ratio = await link.evaluate((el) => {
-      const cs = getComputedStyle(el);
-      if (cs.outlineStyle === "none") return 0;
-      const ring = __lum(__rgba(cs.outlineColor)), card = __lum(__rgba(getComputedStyle(el.closest(".workCard")).backgroundColor));
-      return (Math.max(ring, card) + 0.05) / (Math.min(ring, card) + 0.05);
-    });
-    assert.ok(ratio >= 3, `card link focus ring contrast at night ${ratio.toFixed(2)}`);
-    await p.context().close();
-  }
-  for (const id of ["reading", "certifications"]) {
-    const p = await open();
-    await p.goto(`${base}/#${id}`);
-    await p.waitForTimeout(300);
-    assert.equal(await p.evaluate((i) => document.getElementById(i).open, id), true, `a link to #${id} opens it`);
-    await p.context().close();
-  }
+    const phone = await open({ javaScriptEnabled: false, width: 390, height: 844 });
+    assert.ok(await phone.locator('nav a[href="#contact"]').isVisible(), "Contact is reachable on a phone");
+    assert.equal(await phone.locator("button:visible").count(), 0, "no dead buttons on a phone");
+  },
 
-  // One surface: every card has the same tonal fill and radius, no border and no shadow, in both themes, at rest and on hover.
-  for (const night of [false, true]) {
-    const p = await open({}, night);
-    const surfaces = await p.evaluate(() => [".workCard", ".resumePriorityCard", ".testimonialCard", ".writingCard", ".contactPanel", ".resumeDetails"].map((sel) => {
-      const el = document.querySelector(sel);
-      const cs = getComputedStyle(el);
-      return [sel, [cs.borderTopWidth, cs.backgroundColor, cs.borderTopLeftRadius, cs.boxShadow].join("|")];
+  // Links to sections that moved off the homepage still reach them.
+  async "old bookmarks"() {
+    const moved = { reading: "about.html#reading", testimonials: "about.html#testimonials", certifications: "about.html#certifications", about: "about.html#about", log: "log.html" };
+    await Promise.all(Object.entries(moved).map(async ([id, target]) => {
+      const p = await open({ hash: `#${id}` });
+      await p.waitForURL(`${base}/${target}`, { timeout: 5000 });
+      assert.equal((await p.request.get(p.url())).status(), 200, `${target} exists`);
+      const q = await open();
+      await q.evaluate((h) => { location.hash = h; }, id);
+      await q.waitForURL(`${base}/${target}`, { timeout: 5000 });
     }));
-    assert.equal(new Set(surfaces.map((x) => x[1])).size, 1, `cards share one surface (${night ? "night" : "day"}): ${JSON.stringify(surfaces)}`);
-    assert.match(surfaces[0][1], /^0px\|.*\|20px\|none$/, "the surface has no border, a 20px radius and no shadow");
-    assert.notEqual(surfaces[0][1].split("|")[1], await p.evaluate(() => getComputedStyle(document.body).backgroundColor), "the surface is filled one tone from the page");
-    const round = await p.evaluate(() => [".heroButtonPrimary", "#darkModeToggle", ".findAskLauncher"].filter((s) => { const el = document.querySelector(s); return el && parseFloat(getComputedStyle(el).borderTopLeftRadius) < el.getBoundingClientRect().height / 2 - 0.5; }));
-    assert.deepEqual(round, [], "the primary button, the theme toggle and the Ask launcher are pills");
-    if (night) assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), "rgb(22, 21, 20)", "warm neutral page at night");
-    if (night) {
-      assert.equal(await p.evaluate(() => getComputedStyle(document.querySelector(".workLink")).color), "rgb(207, 146, 101)", "links take the clay accent at night");
-      const cool = await p.evaluate(() => [...new Set([...document.querySelectorAll("body *")].filter((el) => !el.closest("svg, img, dialog, #portfolioField, .console") && el.getClientRects().length).filter((el) => { const [r, , b, al] = __rgba(getComputedStyle(el).backgroundColor); return al > 200 && r < 110 && b - r > 6; }).map((el) => `${el.tagName.toLowerCase()}.${el.className} ${getComputedStyle(el).backgroundColor}`))].slice(0, 6));
-      assert.deepEqual(cool, [], "no cool blue-grey surfaces left on the homepage at night (the field keeps its own art)");
-    } else {
-      assert.equal(surfaces[0][1].split("|")[1], "rgb(239, 236, 228)", "day cards are the paper's next tone");
+  },
+
+  async links() {
+    const read = (f) => fs.readFileSync(new URL(f, root), "utf8");
+    const resolve = (from, href) => { const u = new URL(href, `http://site/${from}`); const f = decodeURIComponent(u.pathname.slice(1)); return [f === "" || f.endsWith("/") ? f + "index.html" : f, u.hash.slice(1)]; };
+    const hrefs = (f) => [...read(f).matchAll(/\s(?:href|src)="([^"]+)"/g)].map((m) => m[1]).filter((h) => !/^(https?:|mailto:|data:|\/\/)/.test(h));
+    for (const page of ["index.html", "about.html", "field.html"]) for (const href of hrefs(page)) {
+      const [file, id] = resolve(page, href);
+      assert.ok(fs.existsSync(new URL(file, root)), `${page} links to ${href}, which is missing`);
+      if (id && file.endsWith(".html")) assert.ok(read(file).includes(`id="${id}"`), `${page} links to ${href}, but there is no such section`);
     }
-    for (const sel of [".writingCard", ".testimonialCard"]) {
-      await p.locator(sel).first().scrollIntoViewIfNeeded();
-      await p.locator(sel).first().hover();
-      await p.waitForTimeout(400);
-      assert.equal(await p.locator(sel).first().evaluate((el) => getComputedStyle(el).boxShadow), "none", `${sel} gains no shadow on hover`);
+    const home = read("index.html");
+    for (const f of execFileSync("git", ["ls-files", "*.html"], { cwd: root, encoding: "utf8" }).trim().split("\n")) for (const href of hrefs(f)) {
+      const [file, id] = resolve(f, href);
+      if (file === "index.html" && id) assert.ok(home.includes(`id="${id}"`), `${f} links to homepage #${id}, which is missing`);
     }
-    await p.context().close();
-  }
+  },
 
+  async "storage blocked"() {
+    const p = await open({ before: (page) => page.addInitScript(() => Object.defineProperty(window, "localStorage", { get() { throw new Error("blocked"); } })) });
+    const dark = () => p.evaluate(() => document.body.classList.contains("dark-mode"));
+    await p.locator("[data-theme-toggle]").click();
+    assert.equal(await dark(), true, "night");
+    await p.locator("[data-theme-toggle]").click();
+    assert.equal(await dark(), false, "day again");
+  },
+};
 
-  // The pixel face is an accent: the wordmark and the field title only.
-  const pixel = await page.evaluate(() => [...document.querySelectorAll("body *")]
-    .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && /^"?Pixelify Sans/.test(getComputedStyle(el).fontFamily) && !el.matches(".title-word, .fieldToolbarTitle, .fieldSelectionTitle"))
-    .map((el) => `${el.tagName}.${el.className}`).slice(0, 8));
-  assert.deepEqual(pixel, [], "Pixelify Sans only on the wordmark and inside the field");
-
-  // Phone flows found by the 2026-11-19 UI flow tests.
-  for (const [width, height] of [[390, 844], [320, 640]]) {
-    const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
-    const p = await ctx.newPage();
-    await p.goto(base + "/");
-    await p.waitForFunction(() => document.querySelector(".fieldScene")?.dataset.active !== undefined);
-    // Tapping a field character shows its card on screen, and never jumps the page away.
-    await p.locator('[data-cast-choice="ideas"]').tap();
-    await p.locator('[data-persona="reader"]').tap();
-    await p.waitForTimeout(700);
-    const card = await p.evaluate(() => { const r = document.querySelector(".fieldSelectionCard").getBoundingClientRect(); return { hidden: document.querySelector(".fieldSelectionCard").hidden, top: r.top, bottom: r.bottom, readingOpen: document.getElementById("reading").open, hash: location.hash }; });
-    assert.equal(card.hidden, false, `the Reader card opens at ${width}`);
-    assert.ok(card.top >= 0 && card.bottom <= height, `the field card is fully on screen at ${width}x${height} (${Math.round(card.top)}-${Math.round(card.bottom)})`);
-    assert.deepEqual([card.readingOpen, card.hash], [false, ""], `tapping a character does not jump to its destination at ${width}`);
-    await p.locator(".fieldSelectionClose").tap();
-    await p.evaluate(() => scrollTo(0, 0));
-    // Tap targets are at least 44px tall, and no text is under 12px.
-    await p.locator(".navbar-toggler").tap();
-    await p.waitForTimeout(500);
-    const small = await p.evaluate(() => {
-      const tall = (sel) => [...document.querySelectorAll(sel)].filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 43.5).map((el) => `${sel} ${Math.round(el.getBoundingClientRect().height)}px`);
-      return [...new Set([".navbar-nav .nav-link", ".workLink", ".workList a", ".fieldCastChoices button", ".fieldSeasonChoices button", ".heroTextLink"].flatMap(tall))];
-    });
-    assert.deepEqual(small, [], `tap targets are 44px tall at ${width}`);
-    await p.locator(".navbar-toggler").tap();
-    for (const id of ["reading", "certifications"]) await p.evaluate((i) => { document.getElementById(i).open = true; }, id);
-    await p.evaluate(() => { document.querySelector("#resume details").open = true; });
-    await p.waitForTimeout(300);
-    const read = await p.evaluate(() => ({
-      tiny: [...new Set([...document.querySelectorAll("body *")].filter((el) => !el.closest("svg, dialog, .findAskLauncher") && el.getClientRects().length && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 12).map((el) => `${el.tagName.toLowerCase()}.${el.className} ${getComputedStyle(el).fontSize}`))].slice(0, 6),
-      narrow: Math.min(...[...document.querySelectorAll("#resume details li, #resume details p")].filter((el) => el.getClientRects().length && el.textContent.trim().length > 40).map((el) => el.getBoundingClientRect().width)),
-      cover: (() => { const c = document.querySelector(".bookStage img, .bookCoverFrame img")?.getBoundingClientRect(); const box = document.querySelector(".bookCarousel")?.getBoundingClientRect(); return c && box ? [c.left >= box.left - 1, c.right <= box.right + 1] : [true, true]; })(),
-      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-    }));
-    assert.deepEqual(read.tiny, [], `no text under 12px at ${width}`);
-    assert.ok(read.narrow >= width * 0.6, `resume text column is ${Math.round(read.narrow)}px of ${width}`);
-    assert.deepEqual(read.cover, [true, true], `the book cover stays inside its carousel at ${width}`);
-    assert.equal(read.overflow, false, `no sideways scroll with every section open at ${width}`);
-    await ctx.close();
-  }
-
-  // Robustness findings from the 2026-11-19 flow tests.
-  {
-    const p = await open();
-    await p.keyboard.press("Tab");
-    assert.match(await p.evaluate(() => document.activeElement.textContent.trim()), /^Skip to content$/, "the first Tab stop is a skip link");
-    await p.locator('[data-persona="ai-engineer"]').focus();
-    await p.keyboard.press("Space");
-    await p.waitForTimeout(200);
-    assert.equal(await p.evaluate(() => document.querySelector(".fieldSelectionCard").hidden), false, "Space opens a field character's card");
-    await p.keyboard.press("Escape");
-    await p.waitForSelector(".findAskLauncher");
-    await p.locator(".findAskLauncher").focus();
-    await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Tab"); // make the focus keyboard-driven
-    const ring = await p.evaluate(() => { const cs = getComputedStyle(document.querySelector(".findAskLauncher")); const [a, b] = [__lum(__rgba(cs.outlineColor)), __lum([246, 244, 238])].sort((x, y) => y - x); return cs.outlineStyle === "none" ? 0 : (a + 0.05) / (b + 0.05); });
-    assert.ok(ring >= 3, `the Ask launcher's focus ring is visible by day (${ring.toFixed(2)})`);
-    await p.context().close();
-    const night = await open({}, true);
-    await night.evaluate(() => { document.querySelector("#resume details").open = true; });
-    const low = await night.evaluate(() => [".writingLink", ".accent-success"].map((sel) => [sel, Math.min(...[...document.querySelectorAll(sel)].filter((el) => el.getClientRects().length).map((el) => __contrast(el)))]));
-    for (const [sel, c] of low) assert.ok(c >= 4.5, `${sel} contrast at night ${c.toFixed(2)}`);
-    await night.context().close();
-    const off = await open({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
-    const nav = await off.evaluate(() => ({ links: [...document.querySelectorAll("#navbarNav a.nav-link")].filter((el) => el.getBoundingClientRect().height > 0).length, dead: [".navbar-toggler", ".navFindButton", "#darkModeToggle"].filter((s) => document.querySelector(s)?.getBoundingClientRect().height > 0) }));
-    assert.ok(nav.links >= 5, `nav links are reachable without JS on a phone (${nav.links})`);
-    assert.deepEqual(nav.dead, [], "controls that need JS are hidden without it");
-    await off.context().close();
-  }
-
-  // Budgets: a short page.
-  for (const [width, height, max] of [[1440, 900, 9000], [390, 844, 13000]]) {
-    await page.setViewportSize({ width, height });
-    await page.waitForTimeout(200);
-    const total = await page.evaluate(() => document.documentElement.scrollHeight);
-    assert.ok(total <= max, `page is ${total}px tall at ${width}; budget ${max}`);
-  }
-  await page.context().close();
+// The checks that watch the clock run first, so load cannot make them late.
+const CLOCK = ["demo outcomes", "one rerun", "timing", "race"];
+const failed = [];
+const run = (names) => Promise.all(names.map((name) => checks[name]().catch((error) => { failed.push(name); console.error(`FAIL ${name}: ${error.message}\n`); })));
+try {
+  await run(CLOCK);
+  for (const name of Object.keys(checks)) if (!CLOCK.includes(name)) await run([name]);
 } finally {
   await browser.close();
 }
-
-console.log("Home checks passed.");
+assert.deepEqual(failed, [], "failed home checks");
+console.log(`Home checks passed: ${Object.keys(checks).join(", ")}.`);
