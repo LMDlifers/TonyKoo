@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = fs.readFileSync(new URL('../field.html', import.meta.url), 'utf8');
 assert.match(html, /class="fieldScene" data-season="summer" data-cast="work"/);
 assert.match(html, /data-season-choice="summer"/);
 assert.match(html, /data-season-choice="snow"/);
@@ -12,13 +12,12 @@ assert.match(html, /data-cast-choice="methods"/);
 const stations = [...html.matchAll(/<a\b([^>]*class="personaStation"[^>]*)>([\s\S]*?)<\/a>/g)];
 assert.equal(stations.length, 8, 'Eight native persona links across three casts');
 for (const [index, [, attrs, body]] of stations.entries()) {
-  const [persona, href, label] = [['ai-engineer','#portfolio','AI Engineer · Projects'],['researcher','research/','Researcher · Research'],['student','#resume','Student · Background'],['writer','#writing','Writer · Writing'],['reader','#reading','Reader · Reading'],['quant','#portfolio','Quant · Projects'],['architect','research/how-to-choose-a-system-boundary.html','Architect · Systems'],['investor','research/how-to-decide-under-uncertainty.html','Investor · Decisions']][index];
+  const [persona, href, label] = [['ai-engineer','index.html#portfolio','AI Engineer · Projects'],['researcher','research/','Researcher · Research'],['student','index.html#resume','Student · Background'],['writer','index.html#writing','Writer · Writing'],['reader','about.html#reading','Reader · Reading'],['quant','index.html#portfolio','Quant · Projects'],['architect','research/how-to-choose-a-system-boundary.html','Architect · Systems'],['investor','research/how-to-decide-under-uncertainty.html','Investor · Decisions']][index];
   assert.ok(attrs.includes(`data-persona="${persona}"`) && attrs.includes(`href="${href}"`));
   const [role, dest] = label.split(' · ');
   assert.match(body, new RegExp(`personaRole">${role}</span>\\s*<span class="personaDest">${dest}</span>`), `Missing visible label: ${label}`);
   assert.match(body, /class="personaStill"[^>]*alt=""/);
 }
-assert.match(html, /href="#portfolio"[^>]*>[^<]*<i[^>]*><\/i> View Projects/);
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || '/Users/kootony/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright');
@@ -28,12 +27,8 @@ try {
   for (const width of [1440, 1024, 768, 390, 320]) {
     for (const dark of [false, true]) {
       const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
-      await page.goto(base);
+      await page.goto(`${base}/field.html`);
       await page.evaluate(isDark => document.body.classList.toggle('dark-mode', isDark), dark);
-      if (width === 1440 && !dark) {
-        const words = await page.evaluate(() => document.body.innerText.split(/\s+/).filter(Boolean).length);
-        assert.ok(words <= 1200, `Homepage visible words ${words} exceed the 1200 budget`);
-      }
       await page.locator('.fieldScene').scrollIntoViewIfNeeded();
       await page.evaluate(() => document.fonts.ready);
       // Sprites may still be decoding on a busy machine: wait for them rather than sampling early.
@@ -96,7 +91,7 @@ try {
         await page.locator('.fieldSelectionClose').click();
       }
       await page.locator('[data-persona="writer"]').click();
-      assert.equal(await page.locator('.fieldSelectionLink').getAttribute('href'), '#writing');
+      assert.equal(await page.locator('.fieldSelectionLink').getAttribute('href'), 'index.html#writing');
       await page.locator('[data-cast-choice="work"]').click();
       assert.equal(await page.locator('.fieldSelectionCard').isVisible(), false, 'Cast change closes the destination card');
       assert.deepEqual(await page.locator('.personaStation:visible').evaluateAll(els => els.map(el => el.dataset.persona)), ['ai-engineer','researcher','student']);
@@ -115,7 +110,7 @@ try {
   }
 
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await page.goto(base);
+  await page.goto(`${base}/field.html`);
   const scene = page.locator('.fieldScene');
   await scene.scrollIntoViewIfNeeded();
   await page.waitForFunction(() => document.querySelector('.fieldScene').dataset.active === 'true');
@@ -123,23 +118,62 @@ try {
   await page.keyboard.press('Enter');
   assert.equal(await page.locator('.fieldSelectionCard').isVisible(), true);
   await page.locator('.fieldSelectionLink').click();
-  await page.waitForFunction(() => location.hash === '#portfolio');
+  await page.waitForURL('**/index.html#portfolio');
+  await page.goto(`${base}/field.html`);
   await page.locator('[data-cast-choice="methods"]').click();
   await page.locator('[data-persona="quant"]').click();
   await page.locator('.fieldSelectionLink').click();
-  await page.waitForFunction(() => location.hash === '#portfolio');
+  await page.waitForURL('**/index.html#portfolio');
+  await page.goto(`${base}/field.html`);
+  await page.waitForFunction(() => document.querySelector('.fieldScene').dataset.active === 'true');
+  await page.setViewportSize({ width: 1440, height: 600 }); // short enough for the page to scroll right past the field
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await page.waitForFunction(() => document.querySelector('.fieldScene').dataset.active === 'false');
   await page.close();
 
   const native = await browser.newPage({ javaScriptEnabled: false });
-  await native.goto(base);
+  await native.goto(`${base}/field.html`);
   assert.equal(await native.locator('.personaStation:visible').count(), 3);
   assert.equal(await native.locator('.fieldFallbackLinks a').count(), 5);
-  assert.equal(await native.locator('.fieldFallbackLinks a').first().getAttribute('href'), '#writing');
+  assert.equal(await native.locator('.fieldFallbackLinks a').first().getAttribute('href'), 'index.html#writing');
   assert.equal(await native.locator('.fieldFallbackLinks a').last().getAttribute('href'), 'research/how-to-decide-under-uncertainty.html');
+  await native.setViewportSize({ width: 320, height: 640 });
+  const small = await native.evaluate(() => ({ width: document.documentElement.scrollWidth, heights: [...document.querySelectorAll('.fieldFallbackLinks a')].map((a) => a.getBoundingClientRect().height) }));
+  assert.equal(small.width, 320, 'without its script the field fits a small phone');
+  assert.ok(small.heights.every((h) => h >= 44), `without its script the field links are 44px targets (${small.heights})`);
   await native.locator('[data-persona="ai-engineer"]').click();
-  assert.equal(new URL(native.url()).hash, '#portfolio');
+  assert.match(native.url(), /\/index\.html#portfolio$/);
   await native.close();
+
+  // Space opens a card, as it would a button.
+  const keys = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  await keys.goto(`${base}/field.html`);
+  await keys.locator('[data-persona="ai-engineer"]').focus();
+  await keys.keyboard.press('Space');
+  await keys.waitForTimeout(200);
+  assert.equal(await keys.locator('.fieldSelectionCard').isVisible(), true, "Space opens a field character's card");
+  // The pixel face is an accent: the field's own titles only.
+  const pixel = await keys.evaluate(() => [...document.querySelectorAll('body *')]
+    .filter(el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && /^"?Pixelify Sans/.test(getComputedStyle(el).fontFamily) && !el.matches('.fieldToolbarTitle, .fieldSelectionTitle'))
+    .map(el => `${el.tagName}.${el.className}`));
+  assert.deepEqual(pixel, [], 'Pixelify Sans only inside the field');
+  await keys.close();
+
+  // Phone flows: tapping a character shows its card on screen, and never jumps the page away.
+  for (const [width, height] of [[390, 844], [320, 640]]) {
+    const phone = await browser.newPage({ viewport: { width, height }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+    await phone.goto(`${base}/field.html`);
+    await phone.waitForFunction(() => document.querySelector('.fieldScene')?.dataset.active !== undefined);
+    await phone.locator('[data-cast-choice="ideas"]').tap();
+    await phone.locator('[data-persona="reader"]').tap();
+    await phone.waitForTimeout(700);
+    assert.equal(await phone.locator('.fieldSelectionCard').isVisible(), true, `the Reader card opens at ${width}`);
+    const card = await phone.locator('.fieldSelectionCard').evaluate(el => el.getBoundingClientRect().toJSON());
+    assert.ok(card.top >= 0 && Math.round(card.bottom) <= height, `the field card is fully on screen at ${width}x${height} (${Math.round(card.top)}-${Math.round(card.bottom)})`);
+    assert.equal(phone.url(), `${base}/field.html`, `tapping a character does not jump to its destination at ${width}`);
+    const small = await phone.locator('.fieldCastChoices button, .fieldSeasonChoices button').evaluateAll(els => els.map(el => el.getBoundingClientRect()).filter(r => r.height < 43.5 || r.width < 43.5).length);
+    assert.equal(small, 0, `field buttons are 44px at ${width}`);
+    await phone.close();
+  }
   console.log('Portfolio field responsive, theme, keyboard, offscreen and no-JS checks passed.');
 } finally { await browser.close(); }

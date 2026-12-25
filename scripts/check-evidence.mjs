@@ -41,12 +41,12 @@ function checkEntries(label, entries) {
   assert.deepEqual(dates, [...dates].sort().reverse(), `${label}: entries are newest first`);
 }
 
-const home = logEntries(read("index.html"));
+const field = logEntries(read("field.html"));
 const full = logEntries(read("log.html"));
-checkEntries("index.html", home);
+checkEntries("field.html", field);
 checkEntries("log.html", full);
-assert.equal(home.length, 5, "homepage shows the 5 newest entries");
-assert.deepEqual(home.map((e) => e.href), full.slice(0, 5).map((e) => e.href), "homepage entries are the first 5 of log.html");
+assert.equal(field.length, 5, "the field page shows the 5 newest entries");
+assert.deepEqual(field.map((e) => e.href), full.slice(0, 5).map((e) => e.href), "the field page's entries are the first 5 of log.html");
 
 // Receipts: every report states when it was added and the commit that added it.
 const addSha = (path) => git("log", "--diff-filter=A", "--format=%h", "-1", "--", path);
@@ -62,13 +62,8 @@ for (const name of reports) {
   assert.ok(sha && sha.startsWith(addSha(path)), `${path}: receipts source commit matches git (${sha} vs ${addSha(path)})`);
 }
 
-// Hero proof line: its count and date come from log.html.
-const proofText = read("index.html").match(/<a class="heroProof"[^>]*>([^<]+)<\/a>/)?.[1].trim();
-const newest = read("log.html").match(/<li class="logEntry"[^>]*>[\s\S]*?<time datetime="[^"]+"[^>]*>([^<]+)<\/time>/)?.[1];
-assert.equal(proofText, `${full.length} pages logged, latest added ${newest}`, "hero proof line matches the log");
-
 // Quest log: every entry carries the decorative completed mark.
-for (const [label, html] of [["index.html", read("index.html")], ["log.html", read("log.html")]]) {
+for (const [label, html] of [["field.html", read("field.html")], ["log.html", read("log.html")]]) {
   for (const [, body] of html.matchAll(/<li class="logEntry"[^>]*>([\s\S]*?)<\/li>/g)) {
     assert.match(body, /<img class="questMark"[^>]*aria-hidden="true"/, `${label}: log entry has a decorative quest mark`);
   }

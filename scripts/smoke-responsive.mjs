@@ -16,6 +16,8 @@ const launchOptions = fs.existsSync(chromePath)
 
 const pages = [
   "/",
+  "/about.html",
+  "/field.html",
   "/chat/",
   "/log.html",
   "/colophon.html",
@@ -36,6 +38,12 @@ const pages = [
   "/research/how-to-decide-under-uncertainty.html",
   "/research/how-money-compounds-and-risk-interrupts-it.html",
 ];
+// Blocks that must stay inside the screen. One that is missing is a failure, not a skip.
+const keyBlocks = {
+  "/": ["h1", ".hero .sub", "#demo", "#btns", "#portfolio", "#resume", "#contact"],
+  "/about.html": ["h1", ".facts", "#work-experience", "#education", ".books", "#testimonials"],
+  "/field.html": ["h1", ".fieldIntro", ".fieldScene", ".fieldWorld", ".logList"],
+};
 const widths = [1440, 1024, 768, 390, 375, 320];
 const expectedVisuals = {
   "/research/": 1,
@@ -81,7 +89,7 @@ for (const pagePath of pages) {
     });
     await page.waitForTimeout(350);
 
-    const result = await page.evaluate(async () => {
+    const result = await page.evaluate(async (blocks) => {
       const images = [...document.querySelectorAll("img")]
         .map((img) => ({
           src: img.currentSrc || img.src,
@@ -111,19 +119,11 @@ for (const pagePath of pages) {
         ),
       );
 
-      const heroSelectors = [
-        ".heroTitle",
-        ".proofStrip",
-        ".heroActions",
-        "#portfolio",
-        ".fieldIntro",
-        ".fieldScene",
-      ];
       const viewportWidth = document.documentElement.clientWidth;
-      const clippedHeroElements = heroSelectors
+      const clippedBlocks = blocks
         .map((selector) => {
           const element = document.querySelector(selector);
-          if (!element) return null;
+          if (!element) return { selector, missing: true };
 
           const rect = element.getBoundingClientRect();
           return {
@@ -135,7 +135,7 @@ for (const pagePath of pages) {
         })
         .filter(
           (item) =>
-            item && (item.left < -1 || item.right > item.viewportWidth + 1),
+            item.missing || item.left < -1 || item.right > item.viewportWidth + 1,
         );
 
       return {
@@ -148,10 +148,10 @@ for (const pagePath of pages) {
           ".visualStoryCard, .visualEvidenceItem, .researchFigure, .demoVideo",
         ).length,
         visualCount: document.querySelectorAll(".researchMap, .conceptFigure, .diagram").length,
-        clippedHeroElements,
+        clippedBlocks,
         videos,
       };
-    });
+    }, keyBlocks[pagePath] ?? []);
 
     results.push({
       page: pagePath,
@@ -250,7 +250,7 @@ const failures = results.filter(
   (result) =>
     result.overflow ||
     (expectedVisuals[result.page] !== undefined && result.visualCount !== expectedVisuals[result.page]) ||
-    result.clippedHeroElements.length ||
+    result.clippedBlocks.length ||
     result.missingImages.length ||
     result.videos.some((video) => video.hasError || video.duration < 10 || video.tracks === 0),
 );

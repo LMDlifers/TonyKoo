@@ -6,7 +6,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || '/Users/kootony/.c
 const chrome = process.env.PLAYWRIGHT_BROWSER_EXECUTABLE || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const browser = await chromium.launch({ headless: true, ...(fs.existsSync(chrome) ? { executablePath: chrome } : {}) });
 const base = process.env.SITE_BASE_URL || 'http://localhost:8765';
-const cases = [['/', '.fieldIntro > .glyphField'], ['/chat/', '#glyphField'], ['/research/', '.researchHero > .glyphField']];
+const cases = [['/field.html', '.fieldIntro > .glyphField'], ['/chat/', '#glyphField'], ['/research/', '.researchHero > .glyphField']];
 try {
   for (const reducedMotion of ['no-preference', 'reduce']) {
     for (const width of [1440, 390]) {
@@ -20,7 +20,7 @@ try {
         await canvas.waitFor();
         await page.waitForTimeout(80);
         const before = await canvas.evaluate(node => node.toDataURL());
-        const region = page.locator(path === '/' ? '.fieldIntro' : path === '/chat/' ? '.chatScroll' : '.researchHero');
+        const region = page.locator(path === '/field.html' ? '.fieldIntro' : path === '/chat/' ? '.chatScroll' : '.researchHero');
         const box = await region.boundingBox();
         assert.ok(box, `${path}: region missing`);
         await page.mouse.move(box.x + box.width * .65, box.y + box.height * .38);

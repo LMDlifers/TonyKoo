@@ -27,7 +27,6 @@ try {
       await page.frameLocator('#tonyChatOverlay iframe').locator('#chatInput').waitFor();
       await page.locator('.chatOverlayActions button').click();
       assert.equal(await page.locator('#tonyChatOverlay').evaluate((node) => node.open), false);
-      if (path === '/' && width < 992) await page.locator('.navbar-toggler').click();
       await page.locator('[data-find-ask-trigger]').click();
       assert.equal(await page.locator('.findAskDialog').evaluate((node) => node.open), true);
       assert.equal(await page.evaluate(() => document.activeElement?.id), 'findAskQuery');

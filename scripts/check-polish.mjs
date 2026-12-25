@@ -4,6 +4,8 @@ import { execFileSync } from "node:child_process";
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), "utf8");
 const html = read("../index.html");
+const about = read("../about.html");
+const field = read("../field.html");
 const js = read("../js/script.js");
 const cssDir = new URL("../css/", import.meta.url);
 const css = fs
@@ -12,25 +14,20 @@ const css = fs
   .map((f) => fs.readFileSync(new URL(f, cssDir), "utf8"))
   .join("\n");
 
-const heroBlock = html.slice(html.indexOf('<header id="heroSection"'), html.indexOf("</header>"));
-
 assert.doesNotMatch(html, /heroGuideLine/, "hero offers projects or contact, not chat");
 assert.doesNotMatch(html, /<a class="nav-link" href="chat\/"/, "no Chat link in the nav; the Ask launcher covers it");
-assert.equal((heroBlock.match(/heroButtonPrimary/g) || []).length, 1, "one primary hero action");
-assert.doesNotMatch(heroBlock, /heroEyebrow/, "no hero eyebrow");
 
-assert.doesNotMatch(html, /heroGuideLine|projectDeckEyebrow|sectionKicker|bookCarouselEyebrow/, "no eyebrow markup left");
+assert.doesNotMatch(html, /heroGuideLine|heroEyebrow|projectDeckEyebrow|sectionKicker|bookCarouselEyebrow/, "no eyebrow markup left");
 assert.doesNotMatch(css, /\.heroGuideLine|\.heroEyebrow|\.sectionKicker|\.projectDeckEyebrow|\.bookCarouselEyebrow/, "no eyebrow css left");
-assert.match(html, /<a class="heroTextLink" href="#contact">/, "secondary hero action is a text link");
-for (const [, inner] of html.matchAll(/<h4\b[^>]*>([\s\S]*?)<\/h4>/g)) assert.doesNotMatch(inner, /<(em|i)\b/, "no italics or icon-font <i> inside h4");
+for (const page of [html, about, field]) for (const [, inner] of page.matchAll(/<h4\b[^>]*>([\s\S]*?)<\/h4>/g)) assert.doesNotMatch(inner, /<(em|i)\b/, "no italics or icon-font <i> inside h4");
 assert.doesNotMatch(html, /class="dot |console-dots/, "no decorative window dots");
-assert.match(html, /<h3>Data Scientist Intern, SKEZI<\/h3>/, "role reads as a phrase");
+assert.match(about, /<h3>Data Scientist Intern, SKEZI<\/h3>/, "role reads as a phrase");
 assert.doesNotMatch(html, /Explore the AI Engineering Research[^<]*→/, "no glued arrow");
-assert.doesNotMatch(html, /&bull;|[·•]/, "no middle-dot meta strings");
+for (const page of [html, about, field]) assert.doesNotMatch(page, /&bull;|[·•]/, "no middle-dot meta strings");
 
-assert.match(heroBlock, /class="fieldScene"/, "field scene in hero");
-assert.doesNotMatch(html, /<section id="field"/, "no separate field section");
-assert.match(heroBlock, /<h2 id="fieldHeading"/, "field keeps its h2 heading");
+assert.match(field, /class="fieldScene"/, "field scene on its own page");
+assert.doesNotMatch(html, /class="fieldScene"|<section id="field"/, "no field on the homepage");
+assert.match(field, /<h2 id="fieldHeading"/, "field keeps its h2 heading");
 
 assert.doesNotMatch(css, /#portfolioField[^{]*\{[^}]*\d+vh/, "hero min-height uses svh");
 
@@ -50,7 +47,7 @@ assert.match(html, /documentElement\.classList\.add\('js'\)/, "js class set in h
 assert.match(html, /<a href="colophon\.html"/, "homepage links the colophon");
 assert.ok(fs.existsSync(new URL("../colophon.html", import.meta.url)), "colophon page exists");
 
-const homeCss = ["style.css", "site-theme.css", "portfolio-field.css", "log.css"].map((f) => read(`../css/${f}`)).join("\n");
+const homeCss = ["style.css", "site-theme.css", "base.css", "home.css", "about.css", "portfolio-field.css", "log.css"].map((f) => read(`../css/${f}`)).join("\n");
 assert.doesNotMatch(homeCss, /text-transform:\s*uppercase/, "homepage labels, nav and titles use sentence case");
 assert.doesNotMatch(html, /class="projectDeckHeader"/, "no empty projects header box");
 assert.doesNotMatch(css, /\.sectionTitle::after/, "no bar under section titles");
@@ -61,6 +58,8 @@ assert.doesNotMatch(colophon, /loads every page/i, "colophon does not overclaim 
 assert.doesNotMatch(colophon, /The reports carry the same note/i, "colophon does not claim every report has the note");
 assert.doesNotMatch(colophon.slice(colophon.indexOf("<main")), /Karla/, "colophon prose names the current typefaces");
 assert.match(colophon, /Pixelify Sans/, "colophon names the display face");
+assert.match(colophon, /Schibsted Grotesk/, "colophon names the newer pages' typeface");
+assert.doesNotMatch(colophon, /field (on the homepage|in the hero)/i, "colophon says where the field is now");
 
 // Karla is retired on every page; pages styled with var(--font-body) load the token's definition.
 const tracked = execFileSync("git", ["ls-files", "*.html"], { cwd: new URL("..", import.meta.url), encoding: "utf8" }).trim().split("\n");
@@ -70,9 +69,11 @@ for (const f of tracked) {
   assert.doesNotMatch(page, /Karla/, `${f}: no Karla`);
   const links = [...page.matchAll(/href="([^"]*css\/([^"/]+\.css))"/g)].map((m) => m[2]);
   if (links.some((l) => tokenCss.has(l))) {
-    assert.ok(links.includes("site-theme.css"), `${f}: uses --font-body, so it loads site-theme.css`);
+    const theme = links.filter((l) => ["site-theme.css", "base.css"].includes(l));
+    assert.equal(theme.length, 1, `${f}: uses --font-body, so it loads site-theme.css or base.css`);
+    const face = theme[0] === "base.css" ? "Schibsted\\+Grotesk" : "Lato";
     // Shared conversations make no third-party requests (no-referrer page), so they fall back to system-ui.
-    if (f !== "chat/shared.html") assert.match(page, /fonts\.googleapis\.com\/css2\?family=Lato/, `${f}: uses --font-body, so it loads Lato`);
+    if (f !== "chat/shared.html") assert.match(page, new RegExp(`fonts\\.googleapis\\.com/css2\\?(?:[^"]*&)?family=${face}`), `${f}: uses --font-body, so it loads ${face}`);
   }
 }
 assert.doesNotMatch(css, /Karla/, "no Karla in our CSS");

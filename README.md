@@ -59,13 +59,17 @@ TonyKoo/
 - **Back-to-top Button**: Animated button appears after scrolling
 
 ## Current Sections
-1. **Hero**: Animated landing with typed rotating phrases
-2. **About**: JSON-formatted personal info in terminal-style display
-3. **Experience**: Education, technical expertise, and work experience
-4. **Featured Projects**: Filterable, sanitized project showcase
-5. **Testimonials**: Redacted/generalized testimonials without personal contact details
-6. **Writing**: Sanitized case notes and research summaries
-7. **Contact**: Links to GitHub, email, and updated resume
+**Homepage (`index.html`)**
+1. **Demo**: an agent replay on made-up data that stops for a decision
+2. **Measured results**: two results from the reports, each with its caveat
+3. **Work**: four projects, and how each one works
+4. **Experience**: a short list, with the resume and a link to `about.html`
+5. **Writing**: on agents and evidence
+6. **Contact**
+
+**About (`about.html`)**: work experience, education, technical expertise, more projects, reading, certifications and testimonials
+
+**Field (`field.html`)**: the pixel field and the lab log
 
 ## Privacy Notes
 
@@ -218,17 +222,12 @@ Run the site and checks in separate terminals:
 
 ```bash
 python3 -m http.server 8000
-node scripts/check-launch-readiness.mjs
-node scripts/check-evidence.mjs
-node scripts/check-home.mjs
-node scripts/check-pages.mjs
-node scripts/check-motion.mjs
-node scripts/check-polish.mjs
-node scripts/smoke-responsive.mjs
+node --test tests/*.test.mjs
+for check in scripts/check-*.mjs scripts/smoke-*.mjs; do node "$check" || echo "FAILED $check"; done
 ```
 
 The responsive smoke test covers 1440, 1024, 768, 390, 375, and 320 pixels. It fails on document overflow,
-clipped hero content, missing local images, or invalid demo-video metadata.
+a clipped or missing key section, missing local images, or invalid demo-video metadata.
 
 ### Social preview
 

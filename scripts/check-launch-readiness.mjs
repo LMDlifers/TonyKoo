@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const read = (path) => fs.readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const html = read("index.html");
+const about = read("about.html"); // the full record: résumé and project detail
 
 function decodeHtmlAttribute(value) {
   return value
@@ -27,9 +29,9 @@ function metaContent(key) {
 
 const socialImageUrl =
   "https://lmdlifers.github.io/TonyKoo/images/portfolio/linkedin-preview.png";
-const socialTitle = "Tony Koo — AI, Data & Quant Systems Portfolio";
+const socialTitle = "Tony Koo | AI agents that stop and ask";
 const socialDescription =
-  "Case studies in agentic analytics, legal NLP, quantitative engineering, and privacy-safe data systems.";
+  "I build AI agents that stop and ask before they answer. Projects, experience and writing by Tony Koo.";
 
 const expectedMetadata = new Map([
   ["og:type", "website"],
@@ -71,49 +73,38 @@ for (const staleCopy of [
   /order management system \(OMS\)/,
 ]) {
   assert.doesNotMatch(html, staleCopy);
+  assert.doesNotMatch(about, staleCopy);
 }
 
-assert.match(
-  html,
-  /"graduation"<\/span>:\s*<span class="json-string">"Jun\s+2026"/,
-);
-assert.match(html, /Graduated:<b> Jun 2026<\/b>/);
-assert.match(html, /Approximate field-level accuracy on a project-scoped sanitized evaluation sample/i);
-assert.match(html, /project-scoped sanitized evaluation sample/i);
-
-const heroActions = html.match(
-  /<div class="heroActions"[^>]*>([\s\S]*?)<\/div>/,
-)?.[0];
-assert.ok(heroActions, "Missing hero actions");
-assert.equal(
-  [...heroActions.matchAll(/class="(heroButton|heroTextLink)\b/g)].length,
-  2,
-  "Hero must contain exactly two actions: one button and one text link",
-);
-assert.match(heroActions, /View Projects/);
-assert.match(heroActions, /Discuss a Project/);
-assert.match(heroActions, /href="#contact"/);
+assert.match(about, /<dt>Graduation<\/dt><dd>Jun 2026<\/dd>/);
+assert.match(about, /Graduated:<b> Jun 2026<\/b>/);
+// The 90% extraction figure never appears without what it was measured on.
+assert.match(html, /About 9 in 10 fields[\s\S]{0,200}Measured on a small sanitised sample, not in production\./);
+assert.match(about, /90% field-level extraction accuracy<\/\w+> on a sanitized evaluation sample/);
 
 assert.equal(
-  (html.match(/IBKR Mean-Reversion Trading Prototype/g) ?? []).length,
+  (about.match(/IBKR Mean-Reversion Trading Prototype/g) ?? []).length,
   1,
 );
-assert.match(html, /<strong>Team project\.<\/strong>/);
-assert.match(html, /<strong>Tony's contribution:<\/strong>/);
-assert.match(html, /does not substantiate live profitability/i);
+assert.match(about, /<strong>Team project\.<\/strong>/);
+assert.match(about, /<strong>Tony's contribution:<\/strong>/);
+assert.match(about, /does not substantiate live profitability/i);
 
-const repositoryLinks = [
-  ...html.matchAll(
-    /<a\b[^>]*href="https:\/\/github\.com\/df-Nic\/Trading-Algo"[^>]*>/g,
-  ),
-];
-assert.equal(repositoryLinks.length, 1);
-for (const [link] of repositoryLinks) {
-  assert.match(link, /target="_blank"/);
-  assert.match(link, /rel="noopener"/);
+assert.match(html, /mean-reversion trading prototype<\/a> \(team project\)/);
+
+for (const page of [html, about]) {
+  const repositoryLinks = [
+    ...page.matchAll(
+      /<a\b[^>]*href="https:\/\/github\.com\/df-Nic\/Trading-Algo"[^>]*>/g,
+    ),
+  ];
+  assert.equal(repositoryLinks.length, 1);
+  for (const [link] of repositoryLinks) {
+    assert.match(link, /target="_blank"/);
+    assert.match(link, /rel="noopener"/);
+  }
+  assert.doesNotMatch(page, /images\/portfolio\/ibkr_trading_bot\.png/);
 }
-
-assert.doesNotMatch(html, /images\/portfolio\/ibkr_trading_bot\.png/);
 
 const ibkrVisual = fs.readFileSync(
   new URL("../images/portfolio/ibkr_mean_reversion.svg", import.meta.url),
@@ -137,9 +128,7 @@ for (const unsupportedLabel of [
   assert.doesNotMatch(ibkrVisual, new RegExp(unsupportedLabel));
 }
 
-
-assert.match(html, /id="portfolioField"/);
-assert.match(html, /<\/header>\s*(?:<!--[^>]*-->\s*)*<section id="portfolio"/); // the work section follows the hero directly
-assert.match(html, /href="css\/portfolio-field.css"/);
+assert.match(read("field.html"), /class="fieldScene"/);
+assert.match(read("field.html"), /href="css\/portfolio-field.css"/);
 
 console.log("Launch-readiness checks passed.");
