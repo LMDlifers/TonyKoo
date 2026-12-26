@@ -5,30 +5,20 @@ import { demo } from '../data/agent-demo.mjs';
 const $ = (id) => document.getElementById(id);
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const { first, rerun, open } = demo;
-const ASKED = [...$('steps').children].map((li) => li.textContent);
-const SENT_BACK = ['Read the question', 'You sent it back', 'Reran it with everyone counted', 'Stopped for review'];
-const WARNING = $('msg').innerHTML;
+const stage = $('stage');
+const beats = [...$('beats').children];
+const parts = [...document.querySelectorAll('.part')];
 
-let timers = [];
-const later = (fn, ms) => timers.push(setTimeout(fn, still ? 0 : ms));
-const cancel = () => { timers.forEach(clearTimeout); timers = []; };
-
-function steps(now, labels = ASKED) {
-  $('steps').replaceChildren(...labels.map((label, i) => {
-    const li = document.createElement('li');
-    li.className = i < now ? '' : i === now ? 'now' : 'todo';
-    if (i === now) li.setAttribute('aria-current', 'step');
-    li.textContent = label;
-    return li;
-  }));
-}
+// The whole demo is drawn from these three: the step (0 to 5) and the visitor's two choices.
+let step = 4;
+let approved = false; // the first answer, at step 4
+let delivered = false; // the checked answer, at step 5
 
 function sql({ sql: text, mark }) {
   const [before, after] = text.split(mark);
   const highlight = document.createElement('mark');
   highlight.textContent = mark;
   $('sql').replaceChildren(before, highlight, after);
-  $('sql').classList.remove('hid');
 }
 
 function bars(days, plus = '') {
@@ -40,61 +30,54 @@ function bars(days, plus = '') {
   }
 }
 
-// The message and its buttons. A choice cancels whatever is still running, so two quick clicks give one result.
-function gate(kind, message, choices = []) {
-  $('gate').style.minHeight = kind === 'wait' ? `${$('gate').offsetHeight}px` : ''; // no jump while it works
-  $('gate').className = `gate ${kind}`;
+function gate(message, choices) {
   $('msg').innerHTML = message;
-  $('btns').replaceChildren(...choices.map(([label, go, alt]) => {
+  $('btns').replaceChildren(...choices.map(([label, choose, alt]) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = alt ? 'btn alt' : 'btn';
     button.textContent = label;
-    button.onclick = () => { cancel(); go(); $('msg').focus(); }; // the button is gone, so focus moves to the answer
+    button.onclick = (event) => {
+      if (event.detail > 1) return; // the second half of a double click, on a button that has just appeared
+      choose();
+      $('msg').focus({ preventScroll: true }); // the button is gone, so focus moves to the answer
+    };
     return button;
   }));
 }
 
-function pause() {
-  steps(3);
-  sql(first);
-  bars(first.days);
-  gate('', WARNING, [['Send it back', sendBack], ['Approve', approve, true]]);
+function render() {
+  stage.className = `stage now${step}${step ? ' told' : ''}${step === 4 ? ' stopped' : ''}${step === 5 ? ' checked' : ''}`;
+  beats.forEach((beat, i) => {
+    beat.className = i === step - 1 ? 'on' : i < step - 1 ? 'past' : '';
+    beat.removeAttribute('aria-current');
+    if (i === step - 1) beat.setAttribute('aria-current', 'step');
+  });
+  parts.forEach((part, i) => part.classList.toggle('on', step >= i + 2));
+  sql(step === 5 ? rerun : first);
+  bars(step === 5 ? rerun.days : step >= 3 ? first.days : null, step === 5 ? '+' : '');
+  if (step === 5 && delivered) gate('<b>Delivered, with your correction on record.</b>', [['Start over', startOver, true]]);
+  else if (step === 5) gate(`<b>South: at least ${rerun.days.South} days.</b> North is fastest, at ${rerun.days.North} or more.`, [['Approve', () => { delivered = true; render(); }]]);
+  else if (approved) gate(`<b>Delivered with its warning attached:</b> South is fastest at ${first.days.South} days, not counting ${open.total} patients still waiting.`, [['Send it back instead', sendBack, true]]);
+  else gate(`<b>Check this first.</b> I left out ${open.total} patients who are still waiting, and ${open.South} of them are at South.`, [['Send it back', sendBack], ['Approve', () => { approved = true; render(); }, true]]);
 }
 
-function approve() {
-  steps(4, [...ASKED.slice(0, 3), 'You approved it']);
-  gate('ok', `<b>Delivered with its warning attached:</b> South is fastest at ${first.days.South} days, not counting ${open.total} patients still waiting.`, [['Send it back instead', sendBack, true]]);
+function goTo(next) {
+  step = next;
+  render();
 }
 
 function sendBack() {
-  steps(2, SENT_BACK);
-  gate('wait', 'Counting everyone still waiting, up to today…');
-  $('sql').classList.add('hid');
-  later(() => sql(rerun), 500);
-  later(() => {
-    bars(rerun.days, '+');
-    steps(3, SENT_BACK);
-    gate('', `<b>You were right to send it back.</b> South goes from fastest to slowest: at least ${rerun.days.South} days. North is fastest at ${rerun.days.North} or more.`, [['Approve', deliver]]);
-  }, 1300);
+  approved = false;
+  goTo(5);
 }
 
-function deliver() {
-  steps(4, [...SENT_BACK.slice(0, 3), 'You approved it']);
-  gate('ok', `<b>Delivered, with your correction on record.</b> North is fastest at ${rerun.days.North} days or more. South is slowest.`, [['Start over', play, true]]);
+function startOver() {
+  approved = delivered = false;
+  goTo(4);
 }
 
-function play() {
-  if (still) return pause();
-  steps(0);
-  $('sql').classList.add('hid');
-  bars(null);
-  gate('wait', 'Working…');
-  later(() => { steps(1); sql(first); }, 700);
-  later(() => { steps(2); bars(first.days); }, 1600);
-  later(pause, 2500);
-}
-play();
+render();
 
 // The two speed bars run in real time the first time they are seen. With reduced motion they stay at full length.
 if (!still) {
@@ -110,3 +93,5 @@ if (!still) {
     observer.disconnect();
   }, { threshold: .6 }).observe(race);
 }
+
+window.storyRan = true;

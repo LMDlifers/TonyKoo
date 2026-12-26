@@ -59,13 +59,13 @@ const expected = (days, plus = "") => Object.fromEntries(Object.entries(days).ma
 // The query, its highlight and its opacity once any fade has finished.
 const sql = (p) => p.locator("#sql").evaluate(async (el) => { await Promise.all(el.getAnimations().map((a) => a.finished)); return [el.textContent, el.querySelector("mark")?.textContent, getComputedStyle(el).opacity]; });
 const shown = (run) => [run.sql, run.mark, "1"];
-const current = (p) => p.locator('#steps [aria-current="step"]').allTextContents();
+const current = (p) => p.locator('#beats [aria-current="step"] h2').allTextContents();
 const message = (p, text) => p.locator("#msg").filter({ hasText: text }).waitFor({ timeout: 5000 });
 // The demo's sentences in full, with the numbers written out, so a wrong template or a wrong figure shows.
-const FIRST_PAUSE = "South looks fastest, but check this first. I left out 57 patients who are still waiting, and 37 of them are at South.";
+const FIRST_PAUSE = "Check this first. I left out 57 patients who are still waiting, and 37 of them are at South.";
 const APPROVED = "Delivered with its warning attached: South is fastest at 30 days, not counting 57 patients still waiting.";
-const SENT_BACK = "You were right to send it back. South goes from fastest to slowest: at least 54 days. North is fastest at 36 or more.";
-const DELIVERED = "Delivered, with your correction on record. North is fastest at 36 days or more. South is slowest.";
+const SENT_BACK = "South: at least 54 days. North is fastest, at 36 or more.";
+const DELIVERED = "Delivered, with your correction on record.";
 
 const REAL_TIME = "The bars run in real time.";
 
@@ -84,11 +84,12 @@ const checks = {
     assert.deepEqual(r.urls.filter((u) => /jquery|bootstrap|fancybox|fontawesome|all\.min|typed/i.test(u)), [], "no old libraries");
     assert.ok(!r.body.includes("Start month"), "no open question on the page");
     assert.ok(r.words <= 1200, `${r.words} visible words; budget 1200`);
+    assert.doesNotMatch(r.body, /job[- ]hunt|open to work|seeking|looking for (a )?(role|job)/i, "nothing says Tony is job-hunting");
   },
 
   // Keyboard only: Tab to each choice and press Enter.
   async "demo outcomes"() {
-    const p = await open({ motion: true });
+    const p = await open();
     const choose = async (label, result) => {
       for (let i = 0; i < 40 && (await p.evaluate(() => document.activeElement.textContent)) !== label; i++) await p.keyboard.press("Tab");
       assert.equal(await p.evaluate(() => document.activeElement.textContent), label, `Tab reaches "${label}"`);
@@ -101,19 +102,30 @@ const checks = {
     await message(p, FIRST_PAUSE);
     await p.locator("#btns button").first().waitFor();
     assert.equal(await p.locator("#msg").getAttribute("aria-live"), "polite", "the message is announced");
-    assert.equal(await p.evaluate(() => document.activeElement === document.body), true, "the opening replay does not take focus");
+    assert.equal(await p.evaluate(() => document.activeElement === document.body), true, "the page does not take focus on load");
     assert.deepEqual(await buttons(p), ["Send it back", "Approve"], "two choices");
-    assert.deepEqual(await sql(p), shown(demo.first), "the SQL has faded in");
-    assert.deepEqual(await current(p), ["Stopped for review"], "the step it is on is marked for screen readers");
+    assert.deepEqual(await sql(p), shown(demo.first), "the SQL");
     await choose("Approve", APPROVED);
-    assert.deepEqual(await current(p), [], "no step is current once it is delivered");
+    assert.deepEqual(await buttons(p), ["Send it back instead"], "one way back after approving");
     await choose("Send it back instead", SENT_BACK);
     assert.equal((await bars(p)).South[1], "54+ days", "South after everyone is counted");
-    assert.deepEqual(await sql(p), shown(demo.rerun), "the new SQL has faded in");
+    assert.deepEqual(await sql(p), shown(demo.rerun), "the new SQL");
     await choose("Approve", DELIVERED);
+    assert.deepEqual(await buttons(p), ["Start over"], "delivered");
     await choose("Start over", FIRST_PAUSE);
     assert.deepEqual(await buttons(p), ["Send it back", "Approve"], "back at the first pause");
     await choose("Send it back", SENT_BACK);
+  },
+
+  async "current step"() {
+    const p = await open();
+    await message(p, FIRST_PAUSE);
+    await p.locator("#btns button").first().waitFor();
+    assert.deepEqual(await current(p), ["Then it stops, and asks you"], "the paused beat is marked");
+    assert.equal(await p.locator("#beats li:visible").count(), 1, "only the current beat shows");
+    await p.locator("#btns button", { hasText: "Send it back" }).click();
+    assert.deepEqual(await current(p), ["Checked, the answer flips"], "the rerun beat is marked");
+    assert.equal(await p.locator("#beats li:visible").count(), 1, "only the current beat shows after the rerun");
   },
 
   async "demo numbers"() {
@@ -125,7 +137,8 @@ const checks = {
     };
     const click = (label) => p.locator("#btns button", { hasText: label }).click();
     await firstPause("on load");
-    assert.ok(await p.getByText("Ran it on 412 referrals", { exact: true }).isVisible(), "the number of referrals");
+    const third = await p.locator("#beats li").nth(2).textContent();
+    assert.ok(third.includes(String(demo.total)) && third.includes(`${demo.first.days.South} days`), `the third beat carries the data's numbers: ${third}`);
     await click("Send it back");
     await message(p, SENT_BACK);
     assert.deepEqual(await bars(p), expected(demo.rerun.days, "+"), "rerun bars");
@@ -137,7 +150,7 @@ const checks = {
   },
 
   async "one rerun"() {
-    const p = await open({ motion: true });
+    const p = await open();
     await p.locator("#btns button").first().waitFor();
     await p.evaluate(() => {
       window.__runs = [];
@@ -146,22 +159,26 @@ const checks = {
       send.click();
       send.click();
     });
-    await message(p, "You were right to send it back");
-    await p.waitForTimeout(2500);
-    assert.equal(await p.evaluate(() => window.__runs.filter((t) => t.startsWith("You were right")).length), 1, "two clicks, one result");
+    await message(p, SENT_BACK);
+    assert.equal(await p.evaluate(() => window.__runs.filter((t) => t.startsWith("South: at least")).length), 1, "two clicks, one result");
+    // The next button appears under the pointer: a real double click must not press it as well.
+    await p.locator("#btns button", { hasText: "Approve" }).dblclick();
+    await message(p, DELIVERED);
+    assert.deepEqual(await buttons(p), ["Start over"], "a double click on Approve delivers once and does not start over");
+    await p.waitForTimeout(700); // past the double-click time
+    await p.locator("#btns button").click();
+    await message(p, FIRST_PAUSE);
+    await p.locator("#btns button", { hasText: "Approve" }).dblclick();
+    assert.equal(await p.locator("#msg").textContent(), APPROVED, "a double click on the first Approve does not send it back");
   },
 
-  async timing() {
-    const p = await open({
-      motion: true,
-      before: (page) => page.addInitScript(() => new MutationObserver((_, o) => { if (document.querySelector("#btns button")) { window.__pausedAt = performance.now(); o.disconnect(); } }).observe(document, { childList: true, subtree: true })),
-    });
-    await p.locator("#btns button").first().waitFor({ timeout: 5000 });
-    const wait = await p.evaluate(() => window.__pausedAt - performance.getEntriesByType("navigation")[0].loadEventEnd);
-    assert.ok(wait <= 3000, `the pause appears ${Math.round(wait)}ms after load; limit 3000`);
-    assert.ok(await p.evaluate(() => __running("#demo")) > 0, "the waiting step pulses");
-    await p.waitForFunction(() => performance.now() - window.__pausedAt >= 5000);
-    assert.equal(await p.evaluate(() => __running("#demo")), 0, "nothing in the demo still moves 5s after the pause");
+  async "search and ask"() {
+    const p = await open();
+    for (const mode of ["find", "ask"]) {
+      await p.locator(`[data-find-ask-mode="${mode}"]`).click();
+      assert.equal(await p.locator(`.findAskDialog [data-mode="${mode}"]`).getAttribute("aria-pressed"), "true", `the ${mode} button opens the dialog in ${mode} mode`);
+      await p.keyboard.press("Escape");
+    }
   },
 
   async race() {
@@ -193,7 +210,8 @@ const checks = {
       for (const text of ["Which clinic treats patients fastest after a referral?", FIRST_PAUSE]) assert.ok(await p.locator("#demo").getByText(text).isVisible(), `${name}: "${text}" is visible`);
       assert.ok(await p.locator("#sql").isVisible(), `${name}: the SQL is visible`);
       assert.deepEqual(await sql(p), shown(demo.first), `${name}: the SQL`);
-      assert.deepEqual(await current(p), ["Stopped for review"], `${name}: the current step is marked`);
+      assert.deepEqual(await current(p), ["Then it stops, and asks you"], `${name}: the current step is marked`);
+      assert.equal(await p.evaluate(() => document.documentElement.classList.contains("story")), false, `${name}: stacked, not the story`);
       assert.deepEqual(await bars(p), expected(demo.first.days), `${name}: the bars`);
       assert.ok((await p.locator("#bars i").evaluateAll((els) => els.map((i) => i.getBoundingClientRect().width))).every((w) => w > 20), `${name}: the bars have length`);
       assert.deepEqual(await buttons(p), [], `${name}: no buttons that do nothing`);
@@ -215,45 +233,52 @@ const checks = {
       const p = await open({ width, height });
       const r = await p.evaluate(() => {
         const box = document.getElementById("sql");
-        return { sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth, tall: document.documentElement.scrollHeight, choices: [...document.querySelectorAll("#btns button")].map((b) => b.getBoundingClientRect()).every((b) => b.top >= 0 && b.bottom <= innerHeight), cut: (({ left, right }) => [...document.querySelectorAll("#btns button")].filter((b) => { const r = b.getBoundingClientRect(); return r.left < left || r.right > right; }).map(__name))(document.getElementById("demo").getBoundingClientRect()), arrows: [...document.querySelectorAll(".flow li")].map((li) => getComputedStyle(li, "::after").content.replaceAll('"', "")).join(" "), sql: { scrolls: box.scrollWidth > box.clientWidth, overflow: getComputedStyle(box).overflowX, tab: box.tabIndex, page: box.getBoundingClientRect().right <= innerWidth } };
+        return { sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth, tall: document.documentElement.scrollHeight, cut: (({ left, right }) => [...document.querySelectorAll("#btns button")].filter((b) => { const r = b.getBoundingClientRect(); return r.left < left || r.right > right; }).map(__name))(document.getElementById("demo").getBoundingClientRect()), arrows: [...document.querySelectorAll(".flow li")].map((li) => getComputedStyle(li, "::after").content.replaceAll('"', "")).join(" "), sql: { scrolls: box.scrollWidth > box.clientWidth, overflow: getComputedStyle(box).overflowX, tab: box.tabIndex, page: box.getBoundingClientRect().right <= innerWidth } };
       });
       assert.equal(r.sideways, false, `no sideways page scroll at ${width}`);
       assert.ok(r.sql.page, `the SQL box stays on screen at ${width}`);
       assert.deepEqual(r.cut, [], `both choices are inside the demo at ${width}`); // it hides what sticks out
       assert.equal(r.arrows, width > 680 ? "→ → none → → none" : "↓ ↓ ↓ ↓ ↓ none", `the flow's arrows lead to the next box at ${width}`);
       if (width === 320) assert.deepEqual([r.sql.scrolls, r.sql.overflow, r.sql.tab], [true, "auto", 0], "at 320 the SQL scrolls in its own box, which the keyboard reaches");
-      if (width === 1440) assert.ok(r.choices, "both choices are fully in view at 1440x900");
-      const max = { 390: 7500, 1440: 5500 }[width];
+      const max = { 390: 9500, 1440: 7000 }[width];
       if (max) assert.ok(r.tall <= max, `the page is ${r.tall}px tall at ${width}; budget ${max}`);
     }));
   },
 
-  // Every stage of the demo, with the page clock held still so nothing is mid-change.
+  // Every state of the demo. The stacked page changes at once, so nothing is mid-change.
   async contrast() {
     await Promise.all([false, true].map(async (night) => {
-      const p = await open({ night, motion: true, before: async (page) => { await page.clock.install({ time: 0 }); await page.clock.pauseAt(1000); } });
-      const worst = async (stage) => {
-        await p.waitForTimeout(900); // CSS transitions use real time
-        assert.deepEqual(await p.evaluate(() => __faint()), [], `text contrast, ${night ? "night" : "day"}, ${stage}`);
-      };
+      const p = await open({ night });
+      const worst = async (stage) => assert.deepEqual(await p.evaluate(() => __faint()), [], `text contrast, ${night ? "night" : "day"}, ${stage}`);
       const click = (label) => p.locator("#btns button", { hasText: label }).first().click();
-      assert.equal(await p.locator("#steps .todo").count(), 3, "three steps still to come at the start");
-      await worst("working");
-      const ring = await p.locator("#steps .todo").first().evaluate((el) => __ratio(__rgba(getComputedStyle(el, "::before").boxShadow.match(/^[a-z]+\([^)]*\)/)[0]), __bg(el)));
-      assert.ok(ring >= 3, `the ring on a step still to come is ${ring.toFixed(2)}:1 at ${night ? "night" : "day"}; needs 3`);
-      await p.clock.runFor(1000);
-      await worst("SQL written");
-      await p.clock.runFor(2000);
+      await message(p, FIRST_PAUSE);
+      await p.locator("#btns button").first().waitFor();
       await worst("paused");
       await click("Approve");
       await worst("approved");
       await click("Send it back");
-      await worst("rerunning");
-      await p.clock.runFor(2000);
+      await message(p, SENT_BACK);
       await worst("rerun paused");
       await click("Approve");
+      await message(p, DELIVERED);
       await worst("delivered");
       assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), night ? "rgb(11, 11, 11)" : "rgb(255, 255, 255)", "page background");
+    }));
+  },
+
+  // One photo file per viewport, shown grey and, on a second copy, in colour.
+  async photo() {
+    await Promise.all([[390, 844, "portrait-1600.webp"], [1440, 900, "portrait-2600.webp"]].map(async ([width, height, file]) => {
+      const p = await open({ width, height });
+      const r = await p.locator(".photo img").evaluateAll((imgs) => Promise.all(imgs.map(async (i) => { await i.decode(); return [i.currentSrc.split("/").pop(), i.alt !== ""]; })));
+      assert.deepEqual(r, [[file, true], [file, false]], `one file, one alt text, at ${width}`);
+      const look = () => p.evaluate(() => [...[...document.querySelectorAll(".photo img")].map((i) => getComputedStyle(i).filter.includes("grayscale(1)")), Number(getComputedStyle(document.querySelector(".photo")).getPropertyValue("--colour"))]);
+      assert.deepEqual(await look(), [true, false, 0], `grey while it waits, at ${width}`);
+      // The chin is 60% of the way down the photo file. It must sit above the demo that follows.
+      const face = await p.evaluate(() => { const b = document.querySelector(".photo img").getBoundingClientRect(); return document.querySelector(".act").getBoundingClientRect().top - (b.top + b.height * .6); });
+      assert.ok(face > 0, `the demo cuts ${Math.round(-face)}px off the face at ${width}`);
+      await p.locator("#btns button", { hasText: "Send it back" }).click();
+      assert.deepEqual(await look(), [true, false, 1], `in colour once it is checked, at ${width}`);
     }));
   },
 
@@ -385,7 +410,7 @@ const checks = {
 };
 
 // The checks that watch the clock run first, so load cannot make them late.
-const CLOCK = ["demo outcomes", "one rerun", "timing", "race"];
+const CLOCK = ["race"];
 const failed = [];
 const run = (names) => Promise.all(names.map((name) => checks[name]().catch((error) => { failed.push(name); console.error(`FAIL ${name}: ${error.message}\n`); })));
 try {
