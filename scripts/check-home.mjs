@@ -38,7 +38,8 @@ window.__faint = () => __texts().map((el) => [__contrast(el), __name(el)]).filte
 window.__running = (sel) => document.querySelector(sel).getAnimations({ subtree: true }).filter((a) => a.playState === "running").length;
 `;
 
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" });
+const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const browser = await chromium.launch({ headless: true, executablePath: CHROME });
 // Pages load one at a time and are then measured in parallel: a plain http.server drops connections when many load at once.
 let loading = Promise.resolve();
 const open = async ({ night = false, width = 1440, height = 900, motion = false, path = "", before, ...opts } = {}) => {
@@ -56,16 +57,17 @@ const open = async ({ night = false, width = 1440, height = 900, motion = false,
 const buttons = (p) => p.locator("#btns button").allTextContents();
 const bars = (p) => p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#bars [data-k]")].map((r) => [r.dataset.k, [Number(getComputedStyle(r.querySelector("i")).getPropertyValue("--v")), r.querySelector(".v").textContent.trim()]])));
 const expected = (days, plus = "") => Object.fromEntries(Object.entries(days).map(([k, v]) => [k, [v, `${v}${plus} days`]]));
-// The query, its highlight and its opacity once any fade has finished.
-const sql = (p) => p.locator("#sql").evaluate(async (el) => { await Promise.all(el.getAnimations().map((a) => a.finished)); return [el.textContent, el.querySelector("mark")?.textContent, getComputedStyle(el).opacity]; });
-const shown = (run) => [run.sql, run.mark, "1"];
+const sql = (p) => p.locator("#sql").evaluate((el) => [el.textContent, el.querySelector("mark")?.textContent]);
+const shown = (run) => [run.sql, run.mark];
 const current = (p) => p.locator('#beats [aria-current="step"] h2').allTextContents();
 const message = (p, text) => p.locator("#msg").filter({ hasText: text }).waitFor({ timeout: 5000 });
 const inStory = (p) => p.evaluate(() => document.documentElement.classList.contains("story"));
 // Waits until the page has caught up with the scroll and nothing on the stage is still moving.
 const still = (p) => p.evaluate(async () => {
   const frame = () => new Promise(requestAnimationFrame);
+  const end = Date.now() + 15000;
   for (let same = 0, last = ""; same < 12;) {
+    if (Date.now() > end) throw new Error(`the page never came to rest: ${last}`);
     await frame();
     const stage = document.getElementById("stage");
     const moving = [stage, document.querySelector(".findAskLauncher")].flatMap((el) => el?.getAnimations({ subtree: true }) ?? []).some((a) => a.playState === "running");
@@ -80,7 +82,6 @@ const toStep = async (p, n) => {
   await p.waitForFunction((i) => document.getElementById("stage").classList.contains(`now${i}`), n);
   await still(p);
 };
-const SIZES = [[320, 640], [390, 844], [768, 1024], [1024, 768], [1440, 900]];
 // The demo's sentences in full, with the numbers written out, so a wrong template or a wrong figure shows.
 const FIRST_PAUSE = "Check this first. I left out 57 patients who are still waiting, and 37 of them are at South.";
 const APPROVED = "Delivered with its warning attached: South is fastest at 30 days, not counting 57 patients still waiting.";
@@ -104,7 +105,7 @@ const checks = {
     assert.deepEqual(r.urls.filter((u) => /jquery|bootstrap|fancybox|fontawesome|all\.min|typed/i.test(u)), [], "no old libraries");
     assert.ok(!r.body.includes("Start month"), "no open question on the page");
     assert.ok(r.words <= 1200, `${r.words} visible words; budget 1200`);
-    assert.doesNotMatch(r.body, /job[- ]hunt|open to work|seeking|looking for (a )?(role|job)/i, "nothing says Tony is job-hunting");
+    for (const page of ["index.html", "about.html", "field.html"]) assert.doesNotMatch(fs.readFileSync(new URL(page, root), "utf8"), /job[- ]hunt|open to work|seeking|looking for (a )?(role|job)/i, `${page}: nothing says Tony is job-hunting`);
   },
 
   // Keyboard only: Tab to each choice and press Enter.
@@ -175,10 +176,8 @@ const checks = {
     await p.evaluate(() => {
       window.__runs = [];
       new MutationObserver(() => window.__runs.push(document.getElementById("msg").textContent)).observe(document.getElementById("msg"), { childList: true, characterData: true, subtree: true });
-      const send = document.querySelector("#btns button");
-      send.click();
-      send.click();
     });
+    await p.locator("#btns button", { hasText: "Send it back" }).dblclick();
     await message(p, SENT_BACK);
     assert.equal(await p.evaluate(() => window.__runs.filter((t) => t.startsWith("South: at least")).length), 1, "two clicks, one result");
     // The next button appears under the pointer: a real double click must not press it as well.
@@ -221,6 +220,13 @@ const checks = {
     await label("Run it again");
     assert.ok(Date.now() - started >= 6090, `left alone, the run ends with the slow bar (ended after ${Date.now() - started}ms)`);
     assert.equal(await p.evaluate(() => __running("#race")), 0, "the bars end by themselves");
+    await again.click();
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    await again.waitFor({ state: "hidden", timeout: 3000 });
+    assert.equal(await p.getByText(REAL_TIME).isVisible(), false, "with reduced motion switched on, nothing says the bars run");
+    await p.emulateMedia({ reducedMotion: "no-preference" });
+    await again.waitFor({ timeout: 3000 });
+    assert.equal(await again.textContent(), "Run it again", "the button is ready again, not stuck on Stop");
   },
 
   async "no script"() {
@@ -269,7 +275,7 @@ const checks = {
 
   // The pinned story: at the two steps that ask, the choices are whole, uncovered and on screen.
   async "story steps"() {
-    await Promise.all(SIZES.map(async ([width, height]) => {
+    await Promise.all([[320, 640], [390, 844], [768, 1024], [1024, 768], [1024, 680], [1366, 650], [1440, 900]].map(async ([width, height]) => {
       const p = await open({ width, height, motion: true });
       await p.locator(".findAskLauncher").waitFor();
       assert.ok(await inStory(p), `the story runs at ${width}x${height}`);
@@ -296,11 +302,10 @@ const checks = {
     }));
   },
 
-  // The choices are remembered while the visitor scrolls, and scrolling up undoes the colour.
   // The page ships with the demo paused at step 4, for the stacked layout. The story must not flash it over the opening.
   async "story first paint"() {
-    for (const [width, height] of [[1440, 900], [390, 844]]) {
-      const p = await open({ width, height, motion: true });
+    for (const [width, height, motion] of [[1440, 900, true], [390, 844, true], [1440, 900, false]]) {
+      const p = await open({ width, height, motion });
       let release;
       const held = new Promise((done) => { release = done; });
       await p.route("**/js/agent-demo.mjs", async (r) => { await held; await r.continue(); });
@@ -308,13 +313,62 @@ const checks = {
       await p.locator("#beats .on").waitFor({ state: "attached" });
       await p.waitForTimeout(300);
       const seen = () => p.evaluate(() => ["h1", "#demo", "#msg", "#beats .on"].map((s) => { const el = document.querySelector(s); return Boolean(el?.checkVisibility({ visibilityProperty: true })); }));
-      assert.deepEqual(await seen(), [true, false, false, false], `only the opening shows before the script runs at ${width}`);
+      assert.equal(await inStory(p), motion, `${motion ? "the story" : "the stacked page, with reduced motion,"} from the first paint at ${width}`);
+      const wanted = [true, !motion, !motion, !motion]; // the stacked page shows everything
+      assert.deepEqual(await seen(), wanted, `what shows before the script runs at ${width}`);
       release();
       await p.waitForFunction(() => window.storyRan);
-      assert.deepEqual(await seen(), [true, false, false, false], `and nothing flashes when it does at ${width}`);
+      assert.deepEqual(await seen(), wanted, `and nothing flashes when it does at ${width}`);
     }
   },
 
+  // The end of the story, where the stage scrolls away: the launcher must not cross the demo's buttons.
+  async "story end"() {
+    await Promise.all([[320, 640], [390, 844], [768, 1024]].map(async ([width, height]) => {
+      const p = await open({ width, height, motion: true });
+      await p.locator(".findAskLauncher").waitFor();
+      await toStep(p, 5);
+      const bad = await p.evaluate(async () => {
+        const out = [];
+        const launcher = document.querySelector(".findAskLauncher");
+        // Down past the end and back up again, a little at a time, as a visitor scrolls.
+        const steps = [];
+        for (let s = 5.6; s <= 7.2; s += 0.02) steps.push(s);
+        for (const s of [...steps, ...steps.toReversed()]) {
+          scrollTo({ top: document.getElementById("story").offsetTop + innerHeight * 0.62 * s, behavior: "instant" });
+          for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+          const l = launcher.getBoundingClientRect();
+          if (l.top < document.querySelector(".top").getBoundingClientRect().bottom || l.bottom > innerHeight) out.push(`off screen or over the header at ${s.toFixed(2)}`);
+          for (const button of document.querySelectorAll("#btns button")) {
+            const b = button.getBoundingClientRect();
+            if (l.left < b.right && l.right > b.left && l.top < b.bottom && l.bottom > b.top) out.push(`over "${button.textContent}" at ${s.toFixed(2)}`);
+          }
+        }
+        return out;
+      });
+      assert.deepEqual(bad, [], `the Ask launcher as the story ends at ${width}x${height}`);
+    }));
+  },
+
+  // On a touch screen the browser's address bar comes and goes, which changes the height alone.
+  async "story address bar"() {
+    const p = await open({ width: 390, height: 700, motion: true, isMobile: true, hasTouch: true });
+    const resize = async (width, height, story, when) => {
+      await p.setViewportSize({ width, height });
+      await p.waitForFunction((w) => innerWidth === w, width);
+      await p.waitForTimeout(300);
+      assert.equal(await inStory(p), story, when);
+    };
+    assert.equal(await inStory(p), true, "the story on a phone");
+    await resize(390, 600, true, "the address bar does not end the story");
+    await resize(700, 390, false, "turning the phone does");
+    await resize(700, 690, false, "a taller window alone does not start it again");
+    await resize(390, 690, true, "turning the phone back does");
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    await p.waitForFunction(() => !document.documentElement.classList.contains("story"), null, { timeout: 3000 });
+  },
+
+  // The choices are remembered while the visitor scrolls, and scrolling up undoes the colour.
   async "story state"() {
     const p = await open({ motion: true });
     const colour = () => p.evaluate(() => [document.getElementById("stage").classList.contains("checked"), Number(getComputedStyle(document.querySelector(".photo")).getPropertyValue("--colour"))]);
@@ -324,8 +378,14 @@ const checks = {
     for (const [n, title] of ["It reads the question", "It writes its own query", "It gets an answer", "Then it stops, and asks you", "Checked, the answer flips"].entries()) {
       await toStep(p, n + 1);
       assert.deepEqual(await current(p), [title], `step ${n + 1}`);
+      const parts = await p.evaluate(() => ["sql", "bars", "gate"].filter((id) => document.getElementById(id).checkVisibility({ visibilityProperty: true, opacityProperty: true })));
+      assert.deepEqual(parts, ["sql", "bars", "gate"].slice(0, n), `the parts shown at step ${n + 1}`);
     }
     assert.deepEqual(await colour(), [true, 1], "in colour at step 5");
+    await p.evaluate(() => scrollTo({ top: document.getElementById("story").offsetTop + innerHeight * 0.62 * 6, behavior: "instant" }));
+    await still(p);
+    assert.deepEqual(await current(p), ["Checked, the answer flips"], "still the last step at the very end");
+    assert.equal(await p.locator("#msg").textContent(), SENT_BACK, "with its answer");
     await toStep(p, 4);
     assert.deepEqual(await colour(), [false, 0], "grey again after scrolling up");
     assert.deepEqual(await sql(p), shown(demo.first), "the first query again after scrolling up");
@@ -340,6 +400,9 @@ const checks = {
     assert.deepEqual(await colour(), [true, 1], "sending it back scrolls to step 5, in colour");
     assert.equal(await p.locator("#msg").textContent(), SENT_BACK, "the checked answer");
     assert.deepEqual(await bars(p), expected(demo.rerun.days, "+"), "the checked bars");
+    await toStep(p, 4);
+    assert.equal(await p.locator("#msg").textContent(), FIRST_PAUSE, "an approval that was sent back is gone at step 4");
+    await toStep(p, 5);
     await click("Approve");
     await toStep(p, 0);
     await toStep(p, 5);
@@ -364,32 +427,67 @@ const checks = {
       await still(p);
       assert.deepEqual(await current(p), ["Then it stops, and asks you"], "Enter goes to step 4");
       assert.equal(await p.evaluate(() => document.activeElement.id), "msg", "focus is on the question");
+      // The ring is 3px wide and 3px out: every box that clips its contents must leave 6px around the control.
+      const cut = () => p.evaluate(() => [...document.querySelectorAll("#btns button, #sql")].filter((el) => el.checkVisibility({ visibilityProperty: true })).filter((el) => {
+        const b = el.getBoundingClientRect();
+        for (let box = el.parentElement; box !== document.body; box = box.parentElement) {
+          const c = box.getBoundingClientRect();
+          if (getComputedStyle(box).overflow !== "visible" && (b.left - 6 < c.left || b.right + 6 > c.right || b.top - 6 < c.top || b.bottom + 6 > c.bottom)) return true;
+        }
+      }).map(__name));
+      assert.deepEqual(await cut(), [], `no focus ring is cut off at step 4 at ${width}`);
       for (const label of ["Send it back", "Approve"]) { await p.keyboard.press("Tab"); assert.equal(await focused(), label, `Tab reaches "${label}"`); }
       if (width === 1440) {
         await p.locator("#sql").focus();
         assert.equal(await p.evaluate(() => document.activeElement.id), "sql", "the SQL takes focus");
         await p.keyboard.press("Tab");
       }
-      while ((await focused()) !== "Send it back") await p.keyboard.press("Shift+Tab");
+      for (let i = 0; i < 10 && (await focused()) !== "Send it back"; i++) await p.keyboard.press("Shift+Tab");
+      assert.equal(await focused(), "Send it back", "Shift+Tab goes back to the first choice");
       await p.keyboard.press("Enter");
       await message(p, SENT_BACK);
       await still(p);
       assert.equal(await p.evaluate(() => document.activeElement.id), "msg", "focus stays with the answer");
       await p.keyboard.press("Tab");
       assert.equal(await focused(), "Approve", "Tab reaches the next choice");
+      assert.deepEqual(await cut(), [], `no focus ring is cut off at step 5 at ${width}`);
+      await p.keyboard.press("Enter");
+      await p.keyboard.press("Tab");
+      assert.equal(await focused(), "Start over", "Tab reaches Start over");
+      await p.keyboard.press("Enter");
+      await p.waitForFunction(() => scrollY === 0 && document.getElementById("stage").classList.contains("now0"));
+      await still(p);
+      assert.equal(await p.evaluate(() => document.activeElement.tagName), "H1", "Start over moves focus to the heading");
+      await p.keyboard.press("Tab");
+      assert.equal(await focused(), "See the work", "and Tab goes on from there");
     }
     const stacked = await open();
     assert.equal(await stacked.getByText("Skip to the review").isVisible(), false, "no link to a step that is already there");
   },
 
   async "story fallback"() {
-    for (const [name, opts] of Object.entries({ "a short screen": { width: 844, height: 390, motion: true }, "a zoomed screen": { width: 720, height: 450, motion: true }, "reduced motion": {} })) {
+    for (const [name, opts] of Object.entries({ "a short screen": { width: 844, height: 390, motion: true }, "a screen 1px too short": { width: 1440, height: 639, motion: true }, "a zoomed screen": { width: 720, height: 450, motion: true }, "reduced motion": {} })) {
       const p = await open(opts);
       assert.equal(await inStory(p), false, `${name} gets the stacked page`);
       assert.deepEqual(await current(p), ["Then it stops, and asks you"], `${name}: the demo is paused`);
       await p.locator("#btns button", { hasText: "Approve" }).scrollIntoViewIfNeeded();
       await p.locator("#btns button", { hasText: "Approve" }).click();
       await message(p, APPROVED);
+    }
+    // index.html picks the layout before the script loads, so both must ask the same question.
+    const query = (file) => fs.readFileSync(new URL(file, root), "utf8").match(/matchMedia\('(\(prefers-reduced-motion: no-preference\)[^']+)'\)/)[1];
+    assert.equal(query("index.html"), query("js/agent-demo.mjs"), "one media query for the story, in both files");
+    // With larger text set in the browser, the story needs a taller screen: 40em is 800px at a text size of 20px.
+    const large = await chromium.launch({ headless: true, executablePath: CHROME, args: ["--blink-settings=defaultFontSize=20"] });
+    try {
+      for (const [height, story] of [[799, false], [800, true]]) {
+        const p = await large.newPage({ viewport: { width: 1440, height } });
+        await p.goto(base);
+        await p.waitForFunction(() => window.storyRan);
+        assert.equal(await inStory(p), story, `large text on a screen ${height}px tall`);
+      }
+    } finally {
+      await large.close();
     }
     const blocked = (page) => page.route("**/js/agent-demo.mjs", (r) => r.abort());
     for (const [name, opts] of Object.entries({ "the story": { motion: true }, "a phone": { motion: true, width: 390, height: 844 }, "the stacked page": {}, "a blocked script": { motion: true, before: blocked } })) {
@@ -424,13 +522,34 @@ const checks = {
     await same(true, "with reduced motion switched off");
     await p.setViewportSize({ width: 844, height: 600 });
     await same(false, "on a screen too short for the story");
-    const reader = await open({ motion: true, path: "#resume" });
-    await still(reader);
-    await reader.setViewportSize({ width: 1440, height: 600 });
-    await reader.waitForFunction(() => !document.documentElement.classList.contains("story"));
-    await reader.waitForTimeout(300);
-    const top = await reader.evaluate(() => document.getElementById("resume").getBoundingClientRect().top);
-    assert.ok(Math.abs(top) < 300, `someone reading Experience stays there (top ${Math.round(top)})`);
+    // Below the story the reader keeps their place, also in a browser without scroll anchoring (Safari).
+    for (const anchoring of [true, false]) {
+      const reader = await open({ motion: true, path: "#resume" });
+      if (!anchoring) await reader.addStyleTag({ content: "* { overflow-anchor: none !important; }" });
+      const top = () => reader.evaluate(() => document.getElementById("resume").getBoundingClientRect().top);
+      await still(reader);
+      const before = await top();
+      for (const [when, story, change] of [
+        ["with reduced motion switched on", false, () => reader.emulateMedia({ reducedMotion: "reduce" })],
+        ["with reduced motion switched off", true, () => reader.emulateMedia({ reducedMotion: "no-preference" })],
+        ["in a window too short for the story", false, () => reader.setViewportSize({ width: 1440, height: 600 })],
+        ["in a tall window again", true, () => reader.setViewportSize({ width: 1440, height: 900 })],
+      ]) {
+        await change();
+        await reader.waitForFunction((s) => document.documentElement.classList.contains("story") === s, story);
+        await reader.waitForTimeout(300);
+        const moved = Math.round((await top()) - before);
+        assert.ok(Math.abs(moved) <= 2, `someone reading Experience stays there ${when} (moved ${moved}px, scroll anchoring ${anchoring ? "on" : "off"})`);
+      }
+    }
+    // From the opening, the stacked page starts paused, like any other stacked page.
+    const opening = await open({ motion: true });
+    await still(opening);
+    await opening.emulateMedia({ reducedMotion: "reduce" });
+    await opening.waitForFunction(() => !document.documentElement.classList.contains("story"));
+    assert.deepEqual(await current(opening), ["Then it stops, and asks you"], "stacked from the opening: the demo is paused");
+    assert.deepEqual(await bars(opening), expected(demo.first.days), "stacked from the opening: the first bars");
+    assert.equal(await opening.locator("#stage").getAttribute("style"), null, "stacked from the opening: nothing of the story is left on the stage");
   },
 
   // Words over the photo, measured from pixels: the text's colour against the worst pixel behind each line.
@@ -438,15 +557,24 @@ const checks = {
     const tool = await open();
     for (const night of [false, true]) for (const [width, height] of [[390, 844], [1024, 768], [1440, 900]]) for (const motion of [true, false]) {
       const p = await open({ night, width, height, motion });
-      for (const step of motion ? [0, 1, 3, 4, 5] : [0]) {
-        if (motion) await toStep(p, step);
-        const lines = await p.evaluate(() => __texts().filter((el) => el.closest(".hero") && el.checkVisibility({ visibilityProperty: true, opacityProperty: true })).flatMap((el) => {
+      for (const step of motion ? [0, 1, 3, 4, 5, "leaving"] : [0, "leaving"]) {
+        // Leaving: the photo scrolls up until the dark coat, 64% of the way down it, is behind the header.
+        if (step === "leaving") {
+          await p.evaluate(() => {
+            const photo = document.querySelector(".photo img").getBoundingClientRect();
+            const story = document.getElementById("story");
+            const pinned = document.documentElement.classList.contains("story") ? story.offsetTop + innerHeight * 0.62 * 6 : 0;
+            scrollTo({ top: pinned + photo.top + photo.height * 0.64 - 34, behavior: "instant" });
+          });
+          await still(p);
+        } else if (motion) await toStep(p, step);
+        const lines = await p.evaluate(() => __texts().filter((el) => el.closest(".hero, .top") && el.checkVisibility({ visibilityProperty: true, opacityProperty: true })).flatMap((el) => {
           const words = document.createRange();
           return [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).flatMap((n) => { words.selectNodeContents(n); return [...words.getClientRects()]; })
-            .map((b) => ({ name: __name(el), colour: __rgba(getComputedStyle(el).color), box: [Math.max(0, b.left), Math.max(68, b.top), Math.min(innerWidth, b.right), Math.min(innerHeight, b.bottom)].map(Math.round) }));
+            .map((b) => ({ name: __name(el), colour: __rgba(getComputedStyle(el).color), box: [Math.max(0, b.left), Math.max(el.closest(".top") ? 0 : 68, b.top), Math.min(innerWidth, b.right), Math.min(innerHeight, b.bottom)].map(Math.round) }));
         }).filter(({ box: [l, t, r, b] }) => r > l && b > t));
-        assert.ok(lines.length >= 3, `text found at step ${step}`);
-        const hide = await p.addStyleTag({ content: ".hero, .hero * { color: transparent !important; transition: none !important; animation: none !important; } .findAskLauncher { visibility: hidden; }" });
+        assert.ok(lines.length >= 3 && lines.some(({ name }) => name.startsWith("a Tony Koo")), `text found at step ${step}, and in the header`);
+        const hide = await p.addStyleTag({ content: ".hero, .hero *, .top, .top * { color: transparent !important; transition: none !important; animation: none !important; } .findAskLauncher { visibility: hidden; }" });
         const shot = (await p.screenshot()).toString("base64");
         await hide.evaluate((el) => el.remove());
         const faint = await tool.evaluate(async ([png, all]) => {
@@ -462,7 +590,7 @@ const checks = {
             return [worst, name];
           }).filter(([w]) => w < 4.5).map(([w, n]) => `${n} ${w.toFixed(2)}`);
         }, [shot, lines]);
-        assert.deepEqual(faint, [], `text over the photo, ${night ? "night" : "day"}, ${width}x${height}, ${motion ? `step ${step}` : "stacked"}`);
+        assert.deepEqual(faint, [], `text over the photo, ${night ? "night" : "day"}, ${width}x${height}, ${motion ? "story" : "stacked"}, step ${step}`);
       }
     }
   },
@@ -471,6 +599,10 @@ const checks = {
   async "colour below"() {
     const p = await open({ motion: true });
     await p.waitForFunction(() => document.querySelectorAll(".tint.wait").length === document.querySelectorAll(".tint").length && document.querySelector(".tint"));
+    await p.waitForFunction(() => getComputedStyle(document.querySelector(".wait .tb tbody tr")).opacity === "0"); // the fade to grey is over
+    await p.emulateMedia({ media: "print" });
+    assert.deepEqual(await p.evaluate(() => [...document.querySelectorAll(".tint, .tint *")].filter((el) => { const cs = getComputedStyle(el); return cs.opacity !== "1" || cs.clipPath !== "none" || __rgba(cs.color)[3] === 0; }).map(__name)), [], "a printed page hides nothing that is still waiting");
+    await p.emulateMedia({ media: "screen" });
     await p.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) { scrollTo({ top: y, behavior: "instant" }); await new Promise((r) => setTimeout(r, 60)); } });
     await p.waitForFunction(() => !document.querySelector(".tint.wait"), null, { timeout: 5000 });
     await p.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect.target.closest?.(".tint")).map((a) => a.finished.catch(() => {}))));
@@ -555,8 +687,9 @@ const checks = {
     assert.equal(await p.locator("button:visible").count(), 0, "buttons that need JavaScript are hidden");
     for (const id of ["portfolio", "resume", "writing", "contact"]) {
       await p.locator(`nav a[href="#${id}"]`).click();
-      const { top, atBottom } = await p.evaluate((i) => ({ top: document.getElementById(i).getBoundingClientRect().top, atBottom: Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1 }), id);
+      const { top, heading, atBottom } = await p.evaluate((i) => ({ top: document.getElementById(i).getBoundingClientRect().top, heading: document.querySelector(`#${i} h2`).getBoundingClientRect().top - document.querySelector(".top").getBoundingClientRect().bottom, atBottom: Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1 }), id);
       assert.ok((top >= 0 && top <= 90) || (atBottom && top > 0 && top < 900), `#${id} lands under the sticky header after its nav link (top ${Math.round(top)})`);
+      assert.ok(heading >= 0, `the header covers ${Math.round(-heading)}px of the heading of #${id}`);
     }
     const phone = await open({ javaScriptEnabled: false, width: 390, height: 844 });
     assert.ok(await phone.locator('nav a[href="#contact"]').isVisible(), "Contact is reachable on a phone");
@@ -643,14 +776,10 @@ const checks = {
   },
 };
 
-// The checks that watch the clock run first, so load cannot make them late.
-const CLOCK = ["race"];
 const failed = [];
-const run = (names) => Promise.all(names.map((name) => checks[name]().catch((error) => { failed.push(name); console.error(`FAIL ${name}: ${error.message}\n`); })));
 try {
-  await run(CLOCK);
-  for (const name of Object.keys(checks)) if (!CLOCK.includes(name)) {
-    await run([name]);
+  for (const name of Object.keys(checks)) {
+    await checks[name]().catch((error) => { failed.push(name); console.error(`FAIL ${name}: ${error.message}\n`); });
     await Promise.all(browser.contexts().map((ctx) => ctx.close())); // or dozens of pages are still open by the end
   }
 } finally {

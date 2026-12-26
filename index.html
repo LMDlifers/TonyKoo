@@ -34,7 +34,7 @@
   <link rel="stylesheet" href="css/motion.css">
 </head>
 <body>
-  <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 640px)').matches)document.documentElement.classList.add('story');try{if(localStorage.getItem('darkMode')==='enabled')document.body.classList.add('dark-mode')}catch(_){}</script>
+  <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 40em)').matches)document.documentElement.classList.add('story');try{if(localStorage.getItem('darkMode')==='enabled')document.body.classList.add('dark-mode')}catch(_){}</script>
   <script>
     // The scroll story needs js/agent-demo.mjs. If that did not run, go back to the stacked page.
     addEventListener('load', () => { if (!window.storyRan) document.documentElement.classList.remove('story'); });
@@ -67,7 +67,7 @@
       <div class="stage told now4 stopped" id="stage">
         <div class="photo"><picture><source media="(max-width: 1000px)" srcset="images/portfolio/portrait-1600.webp"><img src="images/portfolio/portrait-2600.webp" width="2600" height="2357" alt="Tony Koo in a black coat, smiling, under a wide pale sky"></picture><picture><source media="(max-width: 1000px)" srcset="images/portfolio/portrait-1600.webp"><img src="images/portfolio/portrait-2600.webp" width="2600" height="2357" alt=""></picture></div>
         <div class="say">
-          <h1>I build AI agents that stop<br class="br"> and ask before they answer.</h1>
+          <h1 tabindex="-1">I build AI agents that stop<br class="br"> and ask before they answer.</h1>
           <p class="sub">I'm Tony Koo. I build AI systems in Singapore, and I started in quant finance. Scroll down, and you're the reviewer.</p>
           <div class="btns"><a class="btn" href="#portfolio">See the work</a><a class="btn alt" href="files/Resume_TonyKooYeLong.pdf">Download résumé</a></div>
           <a class="skip" id="review" href="#demo">Skip to the review</a>
@@ -137,7 +137,7 @@ GROUP BY clinic;</pre>
               <a class="go" href="reports/agentic-healthcare-analytics.html">Read the case study</a>
             </div>
             <figure>
-              <ol class="flow"><li>Question</li><li>Router</li><li>SQL agent</li><li>Statistics</li><li class="stop">Clinician review</li><li>Answer</li></ol>
+              <ol class="flow"><li>Question</li><li style="--i: 1">Router</li><li style="--i: 2">SQL agent</li><li style="--i: 3">Statistics</li><li style="--i: 4" class="stop">Clinician review</li><li style="--i: 9">Answer</li></ol>
               <figcaption>The run pauses at Clinician review until a person approves it.</figcaption>
             </figure>
           </article>

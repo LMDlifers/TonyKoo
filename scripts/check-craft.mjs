@@ -348,12 +348,13 @@ try {
   assert.match(link.transition, /text-decoration-color|all/, "underline colour fades");
 
   // The Ask launcher never covers the demo's buttons on small phones, and stays a 44px+ target.
-  for (const [width, height] of [[320, 640], [390, 844]]) {
-    const p = await browser.newPage({ viewport: { width, height } });
+  for (const [width, height, reducedMotion] of [[320, 640], [390, 844], [320, 640, "reduce"], [390, 844, "reduce"]]) {
+    const p = await browser.newPage({ viewport: { width, height }, reducedMotion });
     await p.goto(base + "/");
     await p.waitForSelector(".findAskLauncher");
-    // The demo asks at step 4 of the story; each step is .62 of the screen.
-    await p.evaluate(() => scrollTo({ top: innerHeight * 0.62 * 4, behavior: "instant" }));
+    // The demo asks at step 4 of the story; each step is .62 of the screen. With reduced motion it is on the page.
+    if (reducedMotion) await p.locator("#btns").evaluate((el) => el.scrollIntoView({ block: "center" }));
+    else await p.evaluate(() => scrollTo({ top: innerHeight * 0.62 * 4, behavior: "instant" }));
     await p.waitForSelector(".now4 #btns button");
     await p.waitForTimeout(1200); // the panel slides up and the launcher makes room
     const r = await p.evaluate(() => {

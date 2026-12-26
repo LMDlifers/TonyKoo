@@ -4,8 +4,9 @@ import { demo } from '../data/agent-demo.mjs';
 
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const roomy = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 640px)'); // the same test as in index.html
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const coarse = matchMedia('(pointer: coarse)');
+const roomy = matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 40em)'); // the same test as in index.html
 const { first, rerun, open } = demo;
 const story = $('story');
 const stage = $('stage');
@@ -22,6 +23,8 @@ let delivered = false; // the checked answer, at step 5
 let unit; // pixels of scroll for each step
 let at = null; // where the page is in the story, in steps; it eases towards the scroll position
 let frame = 0;
+let here = null; // for a reader below the story: what is at mid-screen, and how far down
+let restarted = false; // Start over was pressed, and the page is on its way back to the top
 
 function sql({ sql: text, mark }) {
   const [before, after] = text.split(mark);
@@ -59,8 +62,7 @@ function render() {
   stage.className = `stage now${step}${step ? ' told' : ''}${step === 4 ? ' stopped' : ''}${step === 5 ? ' checked' : ''}`;
   beats.forEach((beat, i) => {
     beat.className = i === step - 1 ? 'on' : i < step - 1 ? 'past' : '';
-    beat.removeAttribute('aria-current');
-    if (i === step - 1) beat.setAttribute('aria-current', 'step');
+    beat.ariaCurrent = i === step - 1 ? 'step' : null;
   });
   parts.forEach((part, i) => part.classList.toggle('on', step >= i + 2));
   sql(step === 5 ? rerun : first);
@@ -86,13 +88,22 @@ function sendBack() {
 
 function startOver() {
   approved = delivered = false;
+  restarted = unit > 0;
   goTo(0);
 }
 
 const clamp = (x) => Math.min(1, Math.max(0, x));
 
+function spot() {
+  if (story.getBoundingClientRect().bottom >= innerHeight / 2) return null;
+  const hit = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
+  const el = hit?.closest('main > :not(.hero), .end') ? hit.closest(':not(button, span)') : story.nextElementSibling; // the race's button and note can go
+  return { el, top: el.getBoundingClientRect().top };
+}
+
 function draw() {
   frame = 0;
+  here = spot();
   if (!unit) return;
   const goal = Math.min(6, Math.max(0, (scrollY - story.offsetTop) / unit));
   at = at === null || Math.abs(goal - at) < .002 ? goal : at + (goal - at) * .16;
@@ -100,12 +111,17 @@ function draw() {
   if (now !== step) {
     step = now;
     render();
+    // The demo has gone, and the focus that was in it. The heading takes it, so Tab goes on from the top.
+    if (!step && restarted) document.querySelector('h1').focus({ preventScroll: true });
+    restarted &&= step > 0;
   }
   const pan = clamp((at - .05) / .85);
   stage.style.setProperty('--pan', (pan * pan * (3 - 2 * pan)).toFixed(4));
   stage.style.setProperty('--colour', clamp((at - 4.35) / .9).toFixed(4));
   const below = innerHeight - stage.getBoundingClientRect().bottom; // over 0 once the stage scrolls away
-  root.style.setProperty('--lift', `${step && scrollY <= place(6) ? below + act.offsetHeight : 0}px`);
+  // The launcher rides above the sheet until the buttons are 60px up, clear of its usual corner, then drops there at once.
+  root.style.setProperty('--lift', `${step && below < 60 ? below + act.offsetHeight : 0}px`);
+  root.style.setProperty('--glide', below > 1 ? '0s' : '.7s');
   if (at !== goal) wake();
 }
 
@@ -113,32 +129,40 @@ function wake() {
   frame ||= requestAnimationFrame(draw);
 }
 
-// Picks the layout, at the start and when the window or the motion setting changes. Someone at the demo stays at it.
+// Picks the layout, at the start and when the window or the motion setting changes. Everyone keeps their place.
+let width;
+let calm;
 function fit() {
   const old = unit;
   const box = $('demo').getBoundingClientRect();
-  const reading = old ? step && at < 6 : old === 0 && box.top < innerHeight && box.bottom > 0;
-  root.classList.toggle('story', roomy.matches);
-  unit = roomy.matches ? stage.offsetHeight * .62 : 0;
-  if (unit === old) return;
-  if (unit) {
-    if (reading) scrollTo({ top: place(old ? at : step + .3), behavior: 'instant' });
+  const reading = !here && (old ? step : old === 0 && box.top < innerHeight && box.bottom > 0);
+  // On a touch screen, a change of height alone is the address bar coming or going.
+  const bar = coarse.matches && innerWidth === width && still.matches === calm;
+  width = innerWidth;
+  calm = still.matches;
+  root.style.overflowAnchor = 'none'; // the page is moved below; the browser must not move it as well
+  if (!bar) root.classList.toggle('story', roomy.matches);
+  unit = root.classList.contains('story') ? stage.offsetHeight * .62 : 0;
+  if (unit !== old) {
+    if (!unit) {
+      stage.removeAttribute('style');
+      root.style.removeProperty('--lift');
+      step = Math.max(4, step);
+      render();
+    }
+    if (here) scrollBy({ top: here.el.getBoundingClientRect().top - here.top, behavior: 'instant' });
+    else if (reading && unit) scrollTo({ top: place(old ? at : step + .3), behavior: 'instant' });
+    else if (reading) $('demo').scrollIntoView({ block: 'center', behavior: 'instant' });
     at = null;
     draw();
-  } else {
-    stage.removeAttribute('style');
-    root.style.removeProperty('--lift');
-    step = Math.max(4, step);
-    render();
-    if (old && reading) $('demo').scrollIntoView({ block: 'center', behavior: 'instant' });
   }
+  root.style.overflowAnchor = '';
 }
 
 render();
 fit();
 addEventListener('scroll', wake, { passive: true });
 addEventListener('resize', fit);
-roomy.addEventListener('change', fit);
 new ResizeObserver(wake).observe(act); // the sheet grows and shrinks between steps
 
 $('review').onclick = (event) => {
@@ -149,25 +173,29 @@ $('review').onclick = (event) => {
   $('msg').focus({ preventScroll: true });
 };
 
-// Blocks below wait in grey until they are reached. Without this script, or with reduced motion, they never do.
-if (!still) {
+// The two speed bars run in real time the first time they are seen. With reduced motion they stay at full length.
+const race = $('race');
+const again = $('again');
+const run = (on) => { race.classList.toggle('go', on); again.textContent = on ? 'Stop' : 'Run it again'; };
+again.onclick = () => run(!race.classList.contains('go'));
+race.querySelector('i').onanimationend = () => run(false); // the first bar is the slow one
+
+function pace() {
+  $('live').hidden = again.hidden = still.matches;
+  if (still.matches) run(false);
+}
+pace();
+still.addEventListener('change', () => { pace(); fit(); });
+
+if (!still.matches) {
+  // Blocks below wait in grey until they are reached. Without this script, or with reduced motion, they never do.
   const seen = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
     target.classList.toggle('wait', !isIntersecting);
     if (isIntersecting) seen.unobserve(target);
   }), { rootMargin: '0px 0px -32% 0px' });
   document.querySelectorAll('.tint').forEach((block) => seen.observe(block));
-}
-
-// The two speed bars run in real time the first time they are seen. With reduced motion they stay at full length.
-if (!still) {
-  const race = $('race');
-  const again = $('again');
-  const run = (on) => { race.classList.toggle('go', on); again.textContent = on ? 'Stop' : 'Run it again'; };
-  again.onclick = () => run(!race.classList.contains('go'));
-  race.querySelector('i').onanimationend = () => run(false); // the first bar is the slow one
-  $('live').hidden = again.hidden = false;
   new IntersectionObserver((entries, observer) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
+    if (still.matches || !entries.some((entry) => entry.isIntersecting)) return;
     run(true);
     observer.disconnect();
   }, { threshold: .6 }).observe(race);
