@@ -78,8 +78,10 @@ const anims = (page, selector) => page.evaluate((sel) => document.getAnimations(
   return { name: a.animationName ?? a.transitionProperty ?? "", duration: t.duration, delay: t.delay, easing: t.easing, iterations: t.iterations, pseudo: a.effect.pseudoElement ?? "", timeline: a.timeline?.constructor?.name ?? "" };
 }), selector);
 const settle = (page) => page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect.getTiming().iterations !== Infinity && a.timeline?.constructor?.name === "DocumentTimeline").map((a) => a.finished.catch(() => {}))));
-// The homepage's opening content, which must never be left faded or shifted.
-const HERO = ["h1", ".hero .sub", ".demo", "#gate"];
+// The homepage's opening content, which must never be left faded or shifted. With motion the demo
+// comes later, as the visitor scrolls (scripts/check-home.mjs); without it the demo shows at once.
+const OPENING = ["h1", ".hero .sub"];
+const HERO = [...OPENING, ".demo", "#gate"];
 const near = (a, b, tol = 0.03) => Math.abs(a - b) <= tol;
 
 try {
@@ -160,7 +162,7 @@ try {
     const launcher = await page.evaluate(() => window.__launcher);
     assert.deepEqual(launcher, [400, 600, 1], "the launcher arrives once, 600ms after it is added");
     await settle(page);
-    const end = await page.evaluate((hero) => ({ faded: [...hero, ".findAskLauncher"].map((s) => document.querySelector(s)).filter((el) => getComputedStyle(el).opacity !== "1" || !["none", "0px", "0px 0px"].includes(getComputedStyle(el).translate)).length, infinite: document.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity).map((a) => a.animationName) }), HERO);
+    const end = await page.evaluate((hero) => ({ faded: [...hero, ".findAskLauncher"].map((s) => document.querySelector(s)).filter((el) => getComputedStyle(el).opacity !== "1" || !["none", "0px", "0px 0px"].includes(getComputedStyle(el).translate)).length, infinite: document.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity).map((a) => a.animationName) }), OPENING);
     assert.equal(end.faded, 0, "after the entrance everything is in place");
     assert.deepEqual(end.infinite, [], "nothing loops on an idle homepage");
     await page.context().close();

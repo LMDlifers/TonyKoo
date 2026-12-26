@@ -352,8 +352,10 @@ try {
     const p = await browser.newPage({ viewport: { width, height } });
     await p.goto(base + "/");
     await p.waitForSelector(".findAskLauncher");
-    await p.waitForSelector("#btns button"); // the replay ends before it asks
-    await p.locator("#btns").evaluate((el) => el.scrollIntoView({ block: "center" }));
+    // The demo asks at step 4 of the story; each step is .62 of the screen.
+    await p.evaluate(() => scrollTo({ top: innerHeight * 0.62 * 4, behavior: "instant" }));
+    await p.waitForSelector(".now4 #btns button");
+    await p.waitForTimeout(1200); // the panel slides up and the launcher makes room
     const r = await p.evaluate(() => {
       const box = (el) => { const b = el.getBoundingClientRect(); return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, w: b.width, h: b.height }; };
       return { launcher: box(document.querySelector(".findAskLauncher")), buttons: [...document.querySelectorAll("#btns button")].map(box), name: document.querySelector(".findAskLauncher").getAttribute("aria-label") };

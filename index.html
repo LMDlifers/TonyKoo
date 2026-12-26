@@ -34,8 +34,10 @@
   <link rel="stylesheet" href="css/motion.css">
 </head>
 <body>
-  <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('darkMode')==='enabled')document.body.classList.add('dark-mode')}catch(_){}</script>
+  <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 640px)').matches)document.documentElement.classList.add('story');try{if(localStorage.getItem('darkMode')==='enabled')document.body.classList.add('dark-mode')}catch(_){}</script>
   <script>
+    // The scroll story needs js/agent-demo.mjs. If that did not run, go back to the stacked page.
+    addEventListener('load', () => { if (!window.storyRan) document.documentElement.classList.remove('story'); });
     // Sections that used to be on this page: old bookmarks go to where they live now.
     (() => {
       const go = () => {
@@ -68,6 +70,7 @@
           <h1>I build AI agents that stop<br class="br"> and ask before they answer.</h1>
           <p class="sub">I'm Tony Koo. I build AI systems in Singapore, and I started in quant finance. Scroll down, and you're the reviewer.</p>
           <div class="btns"><a class="btn" href="#portfolio">See the work</a><a class="btn alt" href="files/Resume_TonyKooYeLong.pdf">Download résumé</a></div>
+          <a class="skip" id="review" href="#demo">Skip to the review</a>
         </div>
         <div class="act w">
           <ol class="beats" id="beats">
@@ -220,7 +223,7 @@ GROUP BY clinic;</pre>
       </ul>
     </div>
   </footer>
-  <script type="module" src="js/agent-demo.mjs"></script>
+  <script type="module" src="js/agent-demo.mjs" onerror="document.documentElement.classList.remove('story')"></script>
   <script type="module" src="js/guide-widget.mjs"></script>
   <script src="js/theme-toggle.js" defer></script>
   <script src="js/motion.js" defer></script>

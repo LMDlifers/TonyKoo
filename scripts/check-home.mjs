@@ -61,6 +61,26 @@ const sql = (p) => p.locator("#sql").evaluate(async (el) => { await Promise.all(
 const shown = (run) => [run.sql, run.mark, "1"];
 const current = (p) => p.locator('#beats [aria-current="step"] h2').allTextContents();
 const message = (p, text) => p.locator("#msg").filter({ hasText: text }).waitFor({ timeout: 5000 });
+const inStory = (p) => p.evaluate(() => document.documentElement.classList.contains("story"));
+// Waits until the page has caught up with the scroll and nothing on the stage is still moving.
+const still = (p) => p.evaluate(async () => {
+  const frame = () => new Promise(requestAnimationFrame);
+  for (let same = 0, last = ""; same < 12;) {
+    await frame();
+    const stage = document.getElementById("stage");
+    const moving = [stage, document.querySelector(".findAskLauncher")].flatMap((el) => el?.getAnimations({ subtree: true }) ?? []).some((a) => a.playState === "running");
+    const now = `${scrollY} ${stage.className} ${stage.style.cssText}`;
+    same = !moving && now === last ? same + 1 : 0;
+    last = now;
+  }
+});
+// Scrolls the story to a step. Each step is .62 of the screen; the photo has all its colour a little after 5.
+const toStep = async (p, n) => {
+  await p.evaluate((i) => scrollTo({ top: document.getElementById("story").offsetTop + innerHeight * 0.62 * (i === 5 ? 5.3 : i), behavior: "instant" }), n);
+  await p.waitForFunction((i) => document.getElementById("stage").classList.contains(`now${i}`), n);
+  await still(p);
+};
+const SIZES = [[320, 640], [390, 844], [768, 1024], [1024, 768], [1440, 900]];
 // The demo's sentences in full, with the numbers written out, so a wrong template or a wrong figure shows.
 const FIRST_PAUSE = "Check this first. I left out 57 patients who are still waiting, and 37 of them are at South.";
 const APPROVED = "Delivered with its warning attached: South is fastest at 30 days, not counting 57 patients still waiting.";
@@ -204,14 +224,16 @@ const checks = {
   },
 
   async "no script"() {
-    const cases = { "JavaScript off": { javaScriptEnabled: false }, "agent-demo.mjs blocked": { before: (page) => page.route("**/agent-demo.mjs", (r) => r.abort()) } };
+    const cases = { "JavaScript off": { javaScriptEnabled: false }, "agent-demo.mjs blocked": { before: (page) => page.route("**/agent-demo.mjs", (r) => r.abort()) }, "agent-demo.mjs throws": { before: (page) => page.route("**/js/agent-demo.mjs", (r) => r.fulfill({ contentType: "text/javascript", body: "throw new Error('broken')" })) } };
     await Promise.all(Object.entries(cases).map(async ([name, opts]) => {
       const p = await open({ motion: true, ...opts });
       for (const text of ["Which clinic treats patients fastest after a referral?", FIRST_PAUSE]) assert.ok(await p.locator("#demo").getByText(text).isVisible(), `${name}: "${text}" is visible`);
       assert.ok(await p.locator("#sql").isVisible(), `${name}: the SQL is visible`);
       assert.deepEqual(await sql(p), shown(demo.first), `${name}: the SQL`);
       assert.deepEqual(await current(p), ["Then it stops, and asks you"], `${name}: the current step is marked`);
-      assert.equal(await p.evaluate(() => document.documentElement.classList.contains("story")), false, `${name}: stacked, not the story`);
+      assert.equal(await inStory(p), false, `${name}: stacked, not the story`);
+      assert.ok(await p.locator("h1").isVisible(), `${name}: the heading is visible`);
+      assert.equal(await p.locator(".tint.wait").count(), 0, `${name}: nothing below waits in grey`);
       assert.deepEqual(await bars(p), expected(demo.first.days), `${name}: the bars`);
       assert.ok((await p.locator("#bars i").evaluateAll((els) => els.map((i) => i.getBoundingClientRect().width))).every((w) => w > 20), `${name}: the bars have length`);
       assert.deepEqual(await buttons(p), [], `${name}: no buttons that do nothing`);
@@ -243,6 +265,218 @@ const checks = {
       const max = { 390: 9500, 1440: 7000 }[width];
       if (max) assert.ok(r.tall <= max, `the page is ${r.tall}px tall at ${width}; budget ${max}`);
     }));
+  },
+
+  // The pinned story: at the two steps that ask, the choices are whole, uncovered and on screen.
+  async "story steps"() {
+    await Promise.all(SIZES.map(async ([width, height]) => {
+      const p = await open({ width, height, motion: true });
+      await p.locator(".findAskLauncher").waitFor();
+      assert.ok(await inStory(p), `the story runs at ${width}x${height}`);
+      const page = await p.evaluate(() => [document.documentElement.scrollWidth > document.documentElement.clientWidth, document.documentElement.scrollHeight]);
+      assert.equal(page[0], false, `no sideways page scroll at ${width}`);
+      const max = { 390: 13500, 1440: 11000 }[width];
+      if (max) assert.ok(page[1] <= max, `the page is ${page[1]}px tall at ${width}; budget ${max}`);
+      const look = async (labels, when) => {
+        const r = await p.evaluate(() => {
+          // A button is whole if the page finds it, and nothing else, just inside each of its corners.
+          const covered = (el) => { const b = el.getBoundingClientRect(); return [[b.left + 3, b.top + 3], [b.right - 3, b.top + 3], [b.left + 3, b.bottom - 3], [b.right - 3, b.bottom - 3]].map(([x, y]) => document.elementFromPoint(x, y)).filter((hit) => hit !== el).map((hit) => hit ? __name(hit) : "off screen"); };
+          const heading = document.querySelector("#beats .on h2").getBoundingClientRect();
+          return { labels: [...document.querySelectorAll("#btns button")].map((b) => b.textContent), covered: [...document.querySelectorAll("#btns button")].flatMap(covered), short: [...document.querySelectorAll("#btns button")].filter((b) => b.offsetHeight < 44).length, heading: heading.top >= document.querySelector(".top").getBoundingClientRect().bottom && heading.bottom <= innerHeight, nav: [...document.querySelectorAll(".nav a, .nav button")].filter((el) => el.offsetParent).flatMap(covered) };
+        });
+        assert.deepEqual(r, { labels, covered: [], short: 0, heading: true, nav: [] }, `${when} at ${width}x${height}`);
+      };
+      await toStep(p, 4);
+      await look(["Send it back", "Approve"], "step 4");
+      await p.locator("#btns button", { hasText: "Approve" }).click();
+      await still(p);
+      await look(["Send it back instead"], "step 4, approved");
+      await toStep(p, 5);
+      await look(["Approve"], "step 5");
+    }));
+  },
+
+  // The choices are remembered while the visitor scrolls, and scrolling up undoes the colour.
+  // The page ships with the demo paused at step 4, for the stacked layout. The story must not flash it over the opening.
+  async "story first paint"() {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      const p = await open({ width, height, motion: true });
+      let release;
+      const held = new Promise((done) => { release = done; });
+      await p.route("**/js/agent-demo.mjs", async (r) => { await held; await r.continue(); });
+      await p.goto(base, { waitUntil: "commit" });
+      await p.locator("#beats .on").waitFor({ state: "attached" });
+      await p.waitForTimeout(300);
+      const seen = () => p.evaluate(() => ["h1", "#demo", "#msg", "#beats .on"].map((s) => { const el = document.querySelector(s); return Boolean(el?.checkVisibility({ visibilityProperty: true })); }));
+      assert.deepEqual(await seen(), [true, false, false, false], `only the opening shows before the script runs at ${width}`);
+      release();
+      await p.waitForFunction(() => window.storyRan);
+      assert.deepEqual(await seen(), [true, false, false, false], `and nothing flashes when it does at ${width}`);
+    }
+  },
+
+  async "story state"() {
+    const p = await open({ motion: true });
+    const colour = () => p.evaluate(() => [document.getElementById("stage").classList.contains("checked"), Number(getComputedStyle(document.querySelector(".photo")).getPropertyValue("--colour"))]);
+    const click = (label) => p.locator("#btns button", { hasText: label }).click();
+    await still(p);
+    assert.deepEqual(await current(p), [], "no step is current at the top");
+    for (const [n, title] of ["It reads the question", "It writes its own query", "It gets an answer", "Then it stops, and asks you", "Checked, the answer flips"].entries()) {
+      await toStep(p, n + 1);
+      assert.deepEqual(await current(p), [title], `step ${n + 1}`);
+    }
+    assert.deepEqual(await colour(), [true, 1], "in colour at step 5");
+    await toStep(p, 4);
+    assert.deepEqual(await colour(), [false, 0], "grey again after scrolling up");
+    assert.deepEqual(await sql(p), shown(demo.first), "the first query again after scrolling up");
+    await message(p, FIRST_PAUSE);
+    await click("Approve");
+    await toStep(p, 0);
+    await toStep(p, 4);
+    assert.equal(await p.locator("#msg").textContent(), APPROVED, "the approval at step 4 is remembered");
+    await click("Send it back instead");
+    await p.waitForFunction(() => document.getElementById("stage").classList.contains("now5"));
+    await still(p);
+    assert.deepEqual(await colour(), [true, 1], "sending it back scrolls to step 5, in colour");
+    assert.equal(await p.locator("#msg").textContent(), SENT_BACK, "the checked answer");
+    assert.deepEqual(await bars(p), expected(demo.rerun.days, "+"), "the checked bars");
+    await click("Approve");
+    await toStep(p, 0);
+    await toStep(p, 5);
+    assert.equal(await p.locator("#msg").textContent(), DELIVERED, "the approval at step 5 is remembered");
+    await click("Start over");
+    await p.waitForFunction(() => scrollY === 0 && document.getElementById("stage").classList.contains("now0"));
+    await toStep(p, 4);
+    assert.equal(await p.locator("#msg").textContent(), FIRST_PAUSE, "Start over clears the first choice");
+    await toStep(p, 5);
+    assert.equal(await p.locator("#msg").textContent(), SENT_BACK, "Start over clears the second choice");
+  },
+
+  async "story keyboard"() {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      const p = await open({ width, height, motion: true });
+      const focused = () => p.evaluate(() => document.activeElement.textContent.trim());
+      for (let i = 0; i < 20 && (await focused()) !== "Skip to the review"; i++) await p.keyboard.press("Tab");
+      assert.equal(await focused(), "Skip to the review", "Tab reaches the link to the review");
+      const link = await p.evaluate(() => { const el = document.activeElement, b = el.getBoundingClientRect(), cs = getComputedStyle(el); return { whole: document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) === el, seen: __opacity(el) === 1, tall: b.height >= 44, ring: cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2 }; });
+      assert.deepEqual(link, { whole: true, seen: true, tall: true, ring: true }, `the link shows while it has focus at ${width}`);
+      await p.keyboard.press("Enter");
+      await still(p);
+      assert.deepEqual(await current(p), ["Then it stops, and asks you"], "Enter goes to step 4");
+      assert.equal(await p.evaluate(() => document.activeElement.id), "msg", "focus is on the question");
+      for (const label of ["Send it back", "Approve"]) { await p.keyboard.press("Tab"); assert.equal(await focused(), label, `Tab reaches "${label}"`); }
+      if (width === 1440) {
+        await p.locator("#sql").focus();
+        assert.equal(await p.evaluate(() => document.activeElement.id), "sql", "the SQL takes focus");
+        await p.keyboard.press("Tab");
+      }
+      while ((await focused()) !== "Send it back") await p.keyboard.press("Shift+Tab");
+      await p.keyboard.press("Enter");
+      await message(p, SENT_BACK);
+      await still(p);
+      assert.equal(await p.evaluate(() => document.activeElement.id), "msg", "focus stays with the answer");
+      await p.keyboard.press("Tab");
+      assert.equal(await focused(), "Approve", "Tab reaches the next choice");
+    }
+    const stacked = await open();
+    assert.equal(await stacked.getByText("Skip to the review").isVisible(), false, "no link to a step that is already there");
+  },
+
+  async "story fallback"() {
+    for (const [name, opts] of Object.entries({ "a short screen": { width: 844, height: 390, motion: true }, "a zoomed screen": { width: 720, height: 450, motion: true }, "reduced motion": {} })) {
+      const p = await open(opts);
+      assert.equal(await inStory(p), false, `${name} gets the stacked page`);
+      assert.deepEqual(await current(p), ["Then it stops, and asks you"], `${name}: the demo is paused`);
+      await p.locator("#btns button", { hasText: "Approve" }).scrollIntoViewIfNeeded();
+      await p.locator("#btns button", { hasText: "Approve" }).click();
+      await message(p, APPROVED);
+    }
+    const blocked = (page) => page.route("**/js/agent-demo.mjs", (r) => r.abort());
+    for (const [name, opts] of Object.entries({ "the story": { motion: true }, "a phone": { motion: true, width: 390, height: 844 }, "the stacked page": {}, "a blocked script": { motion: true, before: blocked } })) {
+      const p = await open({ path: "#writing", ...opts });
+      await p.waitForTimeout(400);
+      const top = await p.evaluate(() => document.getElementById("writing").getBoundingClientRect().top);
+      assert.ok(top >= 0 && top <= 90, `/#writing lands on Writing in ${name} (top ${Math.round(top)})`);
+    }
+  },
+
+  // The layout follows the window and the motion setting, and keeps the visitor's place and choice.
+  async "story to stacked and back"() {
+    const p = await open({ motion: true });
+    const demoSeen = () => p.evaluate(() => { const b = document.getElementById("btns").getBoundingClientRect(); return b.top < innerHeight && b.bottom > 0; });
+    await toStep(p, 4);
+    await p.locator("#btns button", { hasText: "Approve" }).click();
+    const same = async (story, when) => {
+      await p.waitForFunction((s) => document.documentElement.classList.contains("story") === s, story);
+      await still(p);
+      assert.deepEqual(await current(p), ["Then it stops, and asks you"], `the same step ${when}`);
+      assert.equal(await p.locator("#msg").textContent(), APPROVED, `the choice is kept ${when}`);
+      assert.ok(await demoSeen(), `the demo is still on screen ${when}`);
+      assert.equal(await p.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth), false, `no sideways scroll ${when}`);
+    };
+    await p.setViewportSize({ width: 1440, height: 700 });
+    await same(true, "in a shorter window");
+    await p.setViewportSize({ width: 390, height: 844 });
+    await same(true, "in a phone-sized window");
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    await same(false, "with reduced motion switched on");
+    await p.emulateMedia({ reducedMotion: "no-preference" });
+    await same(true, "with reduced motion switched off");
+    await p.setViewportSize({ width: 844, height: 600 });
+    await same(false, "on a screen too short for the story");
+    const reader = await open({ motion: true, path: "#resume" });
+    await still(reader);
+    await reader.setViewportSize({ width: 1440, height: 600 });
+    await reader.waitForFunction(() => !document.documentElement.classList.contains("story"));
+    await reader.waitForTimeout(300);
+    const top = await reader.evaluate(() => document.getElementById("resume").getBoundingClientRect().top);
+    assert.ok(Math.abs(top) < 300, `someone reading Experience stays there (top ${Math.round(top)})`);
+  },
+
+  // Words over the photo, measured from pixels: the text's colour against the worst pixel behind each line.
+  async "photo contrast"() {
+    const tool = await open();
+    for (const night of [false, true]) for (const [width, height] of [[390, 844], [1024, 768], [1440, 900]]) for (const motion of [true, false]) {
+      const p = await open({ night, width, height, motion });
+      for (const step of motion ? [0, 1, 3, 4, 5] : [0]) {
+        if (motion) await toStep(p, step);
+        const lines = await p.evaluate(() => __texts().filter((el) => el.closest(".hero") && el.checkVisibility({ visibilityProperty: true, opacityProperty: true })).flatMap((el) => {
+          const words = document.createRange();
+          return [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).flatMap((n) => { words.selectNodeContents(n); return [...words.getClientRects()]; })
+            .map((b) => ({ name: __name(el), colour: __rgba(getComputedStyle(el).color), box: [Math.max(0, b.left), Math.max(68, b.top), Math.min(innerWidth, b.right), Math.min(innerHeight, b.bottom)].map(Math.round) }));
+        }).filter(({ box: [l, t, r, b] }) => r > l && b > t));
+        assert.ok(lines.length >= 3, `text found at step ${step}`);
+        const hide = await p.addStyleTag({ content: ".hero, .hero * { color: transparent !important; transition: none !important; animation: none !important; } .findAskLauncher { visibility: hidden; }" });
+        const shot = (await p.screenshot()).toString("base64");
+        await hide.evaluate((el) => el.remove());
+        const faint = await tool.evaluate(async ([png, all]) => {
+          const img = new Image();
+          img.src = `data:image/png;base64,${png}`;
+          await img.decode();
+          const x = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height }).getContext("2d", { willReadFrequently: true });
+          x.drawImage(img, 0, 0);
+          return all.map(({ name, colour, box: [l, t, r, b] }) => {
+            const px = x.getImageData(l, t, r - l, b - t).data, a = colour[3] / 255;
+            let worst = 21;
+            for (let i = 0; i < px.length; i += 4) { const bg = [px[i], px[i + 1], px[i + 2]]; worst = Math.min(worst, __ratio(bg.map((v, k) => colour[k] * a + v * (1 - a)), bg)); }
+            return [worst, name];
+          }).filter(([w]) => w < 4.5).map(([w, n]) => `${n} ${w.toFixed(2)}`);
+        }, [shot, lines]);
+        assert.deepEqual(faint, [], `text over the photo, ${night ? "night" : "day"}, ${width}x${height}, ${motion ? `step ${step}` : "stacked"}`);
+      }
+    }
+  },
+
+  // Blocks below the story wait in grey and take their colour as they are reached.
+  async "colour below"() {
+    const p = await open({ motion: true });
+    await p.waitForFunction(() => document.querySelectorAll(".tint.wait").length === document.querySelectorAll(".tint").length && document.querySelector(".tint"));
+    await p.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) { scrollTo({ top: y, behavior: "instant" }); await new Promise((r) => setTimeout(r, 60)); } });
+    await p.waitForFunction(() => !document.querySelector(".tint.wait"), null, { timeout: 5000 });
+    await p.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect.target.closest?.(".tint")).map((a) => a.finished.catch(() => {}))));
+    assert.deepEqual(await p.evaluate(() => __faint()), [], "every block is readable once lit");
+    const reduced = await open();
+    assert.equal(await reduced.locator(".tint.wait").count(), 0, "nothing waits in grey with reduced motion");
   },
 
   // Every state of the demo. The stacked page changes at once, so nothing is mid-change.
@@ -415,7 +649,10 @@ const failed = [];
 const run = (names) => Promise.all(names.map((name) => checks[name]().catch((error) => { failed.push(name); console.error(`FAIL ${name}: ${error.message}\n`); })));
 try {
   await run(CLOCK);
-  for (const name of Object.keys(checks)) if (!CLOCK.includes(name)) await run([name]);
+  for (const name of Object.keys(checks)) if (!CLOCK.includes(name)) {
+    await run([name]);
+    await Promise.all(browser.contexts().map((ctx) => ctx.close())); // or dozens of pages are still open by the end
+  }
 } finally {
   await browser.close();
 }
