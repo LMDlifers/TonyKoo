@@ -118,10 +118,11 @@ function draw() {
   const pan = clamp((at - .05) / .85);
   stage.style.setProperty('--pan', (pan * pan * (3 - 2 * pan)).toFixed(4));
   stage.style.setProperty('--colour', clamp((at - 4.35) / .9).toFixed(4));
-  const below = innerHeight - stage.getBoundingClientRect().bottom; // over 0 once the stage scrolls away
   // The launcher rides above the sheet until the buttons are 60px up, clear of its usual corner, then drops there at once.
-  root.style.setProperty('--lift', `${step && below < 60 ? below + act.offsetHeight : 0}px`);
-  root.style.setProperty('--glide', below > 1 ? '0s' : '.7s');
+  const past = scrollY - place(6); // over 0 once the stage scrolls away
+  const below = innerHeight - stage.getBoundingClientRect().bottom; // also over 0 while a phone's address bar is hidden
+  root.style.setProperty('--lift', `${step && past < 60 ? below + act.offsetHeight : 0}px`);
+  root.style.setProperty('--glide', past > 1 ? '0s' : '.7s');
   if (at !== goal) wake();
 }
 
@@ -131,32 +132,39 @@ function wake() {
 
 // Picks the layout, at the start and when the window or the motion setting changes. Everyone keeps their place.
 let width;
+let height;
 let calm;
 function fit() {
   const old = unit;
   const box = $('demo').getBoundingClientRect();
   const reading = !here && (old ? step : old === 0 && box.top < innerHeight && box.bottom > 0);
-  // On a touch screen, a change of height alone is the address bar coming or going.
-  const bar = coarse.matches && innerWidth === width && still.matches === calm;
-  width = innerWidth;
-  calm = still.matches;
-  root.style.overflowAnchor = 'none'; // the page is moved below; the browser must not move it as well
-  if (!bar) root.classList.toggle('story', roomy.matches);
+  // On a touch screen, a small change of height alone is the address bar coming or going.
+  const bar = coarse.matches && innerWidth === width && Math.abs(innerHeight - height) < 150 && still.matches === calm;
+  if (!bar) {
+    width = innerWidth;
+    height = innerHeight;
+    calm = still.matches;
+    root.classList.toggle('story', roomy.matches);
+  }
   unit = root.classList.contains('story') ? stage.offsetHeight * .62 : 0;
-  if (unit !== old) {
-    if (!unit) {
+  if (unit !== old || (here && !bar)) {
+    root.style.overflowAnchor = 'none'; // the page is moved here; the browser must not move it as well
+    if (!unit && old !== 0) {
       stage.removeAttribute('style');
       root.style.removeProperty('--lift');
       step = Math.max(4, step);
       render();
     }
-    if (here) scrollBy({ top: here.el.getBoundingClientRect().top - here.top, behavior: 'instant' });
-    else if (reading && unit) scrollTo({ top: place(old ? at : step + .3), behavior: 'instant' });
+    if (here) {
+      scrollBy({ top: here.el.getBoundingClientRect().top - here.top, behavior: 'instant' });
+      // On a phone turned sideways the same place can be off the screen.
+      if (here.top > innerHeight / 2) here.el.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    } else if (reading && unit) scrollTo({ top: place(old ? at : step + .3), behavior: 'instant' });
     else if (reading) $('demo').scrollIntoView({ block: 'center', behavior: 'instant' });
     at = null;
     draw();
+    root.style.overflowAnchor = '';
   }
-  root.style.overflowAnchor = '';
 }
 
 render();

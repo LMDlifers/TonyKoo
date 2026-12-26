@@ -361,11 +361,21 @@ const checks = {
     };
     assert.equal(await inStory(p), true, "the story on a phone");
     await resize(390, 600, true, "the address bar does not end the story");
-    await resize(700, 390, false, "turning the phone does");
-    await resize(700, 690, false, "a taller window alone does not start it again");
-    await resize(390, 690, true, "turning the phone back does");
+    await resize(700, 520, false, "turning the phone does");
+    await resize(700, 660, false, "a slightly taller window alone does not start it again");
+    await resize(390, 660, true, "turning the phone back does");
     await p.emulateMedia({ reducedMotion: "reduce" });
     await p.waitForFunction(() => !document.documentElement.classList.contains("story"), null, { timeout: 3000 });
+    // Half a split screen is a real change: the story would not fit in it.
+    const split = await open({ width: 412, height: 840, motion: true, isMobile: true, hasTouch: true });
+    await toStep(split, 4);
+    await split.setViewportSize({ width: 412, height: 400 });
+    await split.waitForFunction(() => !document.documentElement.classList.contains("story"), null, { timeout: 3000 });
+    await split.locator("#btns button", { hasText: "Send it back" }).click();
+    await message(split, SENT_BACK);
+    await split.waitForTimeout(500);
+    const answer = await split.evaluate(() => { const b = document.getElementById("msg").getBoundingClientRect(); return b.top >= document.querySelector(".top").getBoundingClientRect().bottom && b.bottom <= innerHeight; });
+    assert.ok(answer, "in half a split screen the answer is on screen");
   },
 
   // The choices are remembered while the visitor scrolls, and scrolling up undoes the colour.
@@ -485,6 +495,11 @@ const checks = {
         await p.goto(base);
         await p.waitForFunction(() => window.storyRan);
         assert.equal(await inStory(p), story, `large text on a screen ${height}px tall`);
+        if (story) for (const n of [4, 5]) {
+          await toStep(p, n);
+          const cut = await p.evaluate(() => [...document.querySelectorAll("#btns button")].filter((el) => el.getBoundingClientRect().bottom > innerHeight).map((el) => el.textContent));
+          assert.deepEqual(cut, [], `large text on a screen ${height}px tall: the buttons are on screen at step ${n}`);
+        }
       }
     } finally {
       await large.close();
@@ -540,6 +555,22 @@ const checks = {
         await reader.waitForTimeout(300);
         const moved = Math.round((await top()) - before);
         assert.ok(Math.abs(moved) <= 2, `someone reading Experience stays there ${when} (moved ${moved}px, scroll anchoring ${anchoring ? "on" : "off"})`);
+      }
+    }
+    // Also when only the width changes and the layout stays: the line at mid-screen is still about there.
+    for (const [name, opts, width, height] of [
+      ["in the story", { motion: true, width: 1440, height: 900 }, 900, 900],
+      ["on a stacked phone", { width: 390, height: 844, isMobile: true, hasTouch: true }, 844, 390],
+    ]) {
+      const reader = await open(opts);
+      const job = reader.locator("#resume dd p").first();
+      await job.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+      await still(reader);
+      for (const [w, h] of [[width, height], [opts.width, opts.height]]) {
+        await reader.setViewportSize({ width: w, height: h });
+        await reader.waitForTimeout(400);
+        const seen = await job.evaluate((el) => { const b = el.getBoundingClientRect(); return b.top >= document.querySelector(".top").getBoundingClientRect().bottom && b.bottom <= innerHeight; });
+        assert.ok(seen, `someone reading Experience ${name} still sees it at ${w}x${h}`);
       }
     }
     // From the opening, the stacked page starts paused, like any other stacked page.
