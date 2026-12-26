@@ -253,7 +253,7 @@ const checks = {
       await worst("rerun paused");
       await click("Approve");
       await worst("delivered");
-      assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), night ? "rgb(22, 21, 20)" : "rgb(246, 244, 238)", "page background");
+      assert.equal(await p.evaluate(() => getComputedStyle(document.body).backgroundColor), night ? "rgb(11, 11, 11)" : "rgb(255, 255, 255)", "page background");
     }));
   },
 
@@ -297,7 +297,7 @@ const checks = {
     for (const id of ["portfolio", "resume", "writing", "contact"]) {
       await p.locator(`nav a[href="#${id}"]`).click();
       const { top, atBottom } = await p.evaluate((i) => ({ top: document.getElementById(i).getBoundingClientRect().top, atBottom: Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1 }), id);
-      assert.ok(Math.abs(top) <= 2 || (atBottom && top > 0 && top < 900), `#${id} lands after its nav link (top ${Math.round(top)})`);
+      assert.ok((top >= 0 && top <= 90) || (atBottom && top > 0 && top < 900), `#${id} lands under the sticky header after its nav link (top ${Math.round(top)})`);
     }
     const phone = await open({ javaScriptEnabled: false, width: 390, height: 844 });
     assert.ok(await phone.locator('nav a[href="#contact"]').isVisible(), "Contact is reachable on a phone");
@@ -325,7 +325,7 @@ const checks = {
         tiny: __tiny(),
       }), ids);
       const phone = width < 768;
-      assert.deepEqual({ ...r, small: phone ? r.small : [] }, { h1: 1, missing: [], folded: 0, skipped: [], self: [], canonical: `https://lmdlifers.github.io/TonyKoo/${path}`, old: [], sideways: false, ground: night ? "rgb(22, 21, 20)" : "rgb(246, 244, 238)", faint: [], small: [], tiny: [] }, `${path} at ${width}, ${night ? "night" : "day"}`);
+      assert.deepEqual({ ...r, small: phone ? r.small : [] }, { h1: 1, missing: [], folded: 0, skipped: [], self: [], canonical: `https://lmdlifers.github.io/TonyKoo/${path}`, old: [], sideways: false, ground: night ? "rgb(11, 11, 11)" : "rgb(255, 255, 255)", faint: [], small: [], tiny: [] }, `${path} at ${width}, ${night ? "night" : "day"}`);
     }))));
   },
 

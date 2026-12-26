@@ -82,7 +82,7 @@ GitHub Pages deploys the site when `main` is pushed. The private Engineering Des
 
 - Forked from [ValaryLim](https://github.com/ValaryLim)'s portfolio template
 - Design and development: Tony Koo Ye Long
-- Fonts: Google Fonts (Schibsted Grotesk, Spline Sans Mono, Pixelify Sans, Lato, Inconsolata)
+- Fonts: Google Fonts (Host Grotesk, Geist Mono, Pixelify Sans, Lato, Inconsolata)
 
 ## Contact
 

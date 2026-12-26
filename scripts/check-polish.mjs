@@ -58,7 +58,7 @@ assert.doesNotMatch(colophon, /loads every page/i, "colophon does not overclaim 
 assert.doesNotMatch(colophon, /The reports carry the same note/i, "colophon does not claim every report has the note");
 assert.doesNotMatch(colophon.slice(colophon.indexOf("<main")), /Karla/, "colophon prose names the current typefaces");
 assert.match(colophon, /Pixelify Sans/, "colophon names the display face");
-assert.match(colophon, /Schibsted Grotesk/, "colophon names the newer pages' typeface");
+assert.match(colophon, /Host Grotesk/, "colophon names the newer pages' typeface");
 assert.doesNotMatch(colophon, /field (on the homepage|in the hero)/i, "colophon says where the field is now");
 
 // Karla is retired on every page; pages styled with var(--font-body) load the token's definition.
@@ -71,7 +71,7 @@ for (const f of tracked) {
   if (links.some((l) => tokenCss.has(l))) {
     const theme = links.filter((l) => ["site-theme.css", "base.css"].includes(l));
     assert.equal(theme.length, 1, `${f}: uses --font-body, so it loads site-theme.css or base.css`);
-    const face = theme[0] === "base.css" ? "Schibsted\\+Grotesk" : "Lato";
+    const face = theme[0] === "base.css" ? "Host\\+Grotesk" : "Lato";
     // Shared conversations make no third-party requests (no-referrer page), so they fall back to system-ui.
     if (f !== "chat/shared.html") assert.match(page, new RegExp(`fonts\\.googleapis\\.com/css2\\?(?:[^"]*&)?family=${face}`), `${f}: uses --font-body, so it loads ${face}`);
   }

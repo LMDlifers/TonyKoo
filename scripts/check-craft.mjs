@@ -299,7 +299,7 @@ try {
   }
   await page.setViewportSize({ width: 1440, height: 900 });
 
-  // Fixed roles for each face: Schibsted Grotesk for headings and text, a mono for data, Pixelify Sans only inside the field.
+  // Fixed roles for each face: Host Grotesk for headings and text, a mono for data, Pixelify Sans only inside the field.
   for (const path of ["/", "/about.html", "/field.html"]) {
     const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await p.goto(base + path);
@@ -315,7 +315,7 @@ try {
       };
     });
     assert.deepEqual(faces.karla, [], `no Karla on ${path}`);
-    for (const f of faces.body) assert.match(f, /^"?Schibsted Grotesk/, `headings, text, nav and buttons are Schibsted Grotesk on ${path}`);
+    for (const f of faces.body) assert.match(f, /^"?Host Grotesk/, `headings, text, nav and buttons are Host Grotesk on ${path}`);
     for (const f of faces.data) assert.match(f, /mono/i, `SQL and dates are mono on ${path}`);
     if (path !== "/about.html") assert.ok(faces.data.length > 0, `${path} has data text`);
     assert.equal(faces.pixelSizes.length > 0, path === "/field.html", `pixel type is only in the field (${path})`);
