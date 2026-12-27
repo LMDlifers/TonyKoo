@@ -112,6 +112,18 @@ for (const path of ["reports/agentic-healthcare-analytics.html", "data/guide-sou
   const text = read(path).replace(/\s+/g, " ");
   assert.ok(text.includes("portfolio version of an internship project. It does not reproduce the original project report,"), `${path}: where the work comes from`);
   assert.ok(text.includes("This report does not name the partner"), `${path}: what the report leaves out`);
+  assert.ok(text.includes("institution-specific report metadata"), `${path}: report metadata`);
+}
+// The colophon quotes the footer note and says how many reports carry it, word for word.
+const note = "Sanitized report prepared for portfolio publication. Raw academic materials and private data are not published.";
+const reports = fs.readdirSync(new URL("../reports/", import.meta.url)).filter((name) => name.endsWith(".html"));
+const flat = (path) => read(path).replace(/\s+/g, " ");
+assert.ok(flat("reports/agentic-healthcare-analytics.html").includes(note.replace("academic", "project")), "the healthcare report footer says project materials");
+assert.deepEqual([reports.filter((name) => flat(`reports/${name}`).includes(note)).length, reports.length], [4, 8], "reports with the exact note");
+assert.ok(flat("colophon.html").includes(`Four of the eight reports end with this note: "${note}"`), "the colophon counts them right");
+// The site guide knows both roles, by title only; the builder must say the same, or the next build drops them.
+for (const path of ["data/guide-sources.mjs", "scripts/build-guide-index.py"]) for (const role of ["Analyst Programmer at Symphony Digital Assets", "AI Engineer Intern at the National Cancer Centre Singapore"]) {
+  assert.ok(read(path).includes(role), `${path} lists ${role}`);
 }
 assert.match(html, /on Bloomberg and Reuters \(LSEG\) data\./);
 assert.match(about, /using Bloomberg and Reuters \(LSEG\) API integrations/);

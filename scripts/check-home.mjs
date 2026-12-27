@@ -588,8 +588,9 @@ const checks = {
     await still(turned);
     await turned.setViewportSize({ width: 844, height: 390 });
     await turned.waitForTimeout(400);
-    const middle = await chart.evaluate((el) => { const b = el.getBoundingClientRect(); return Math.round(b.top + b.height / 2); });
+    const [middle, bottom] = await chart.evaluate((el) => { const b = el.getBoundingClientRect(); return [Math.round(b.top + b.height / 2), b.bottom]; });
     assert.ok(middle > 0 && middle < 390, `someone reading the chart on a phone still sees it when they turn it (its middle is at ${middle} of 390)`);
+    assert.ok(bottom <= 391, `the turned phone shows the chart to its end (${bottom} of 390)`);
     const between = await open({ motion: true });
     const work = () => between.evaluate(() => document.getElementById("portfolio").getBoundingClientRect().top);
     await between.evaluate(() => scrollBy({ top: document.getElementById("portfolio").getBoundingClientRect().top + 40 - innerHeight / 2, behavior: "instant" }));
@@ -599,6 +600,35 @@ const checks = {
     await between.waitForTimeout(400);
     const jumped = Math.round((await work()) - was);
     assert.ok(Math.abs(jumped) <= 2, `the page stays put between two sections when the window gets 10px narrower (moved ${jumped}px)`);
+    // With a dialog over the page, or the gap above the footer at mid-screen, there is no block to find: the last one is kept.
+    const asker = await open({ motion: true, path: "#writing" });
+    const list = () => asker.evaluate(() => document.getElementById("writing").getBoundingClientRect().top);
+    await still(asker);
+    const listWas = await list();
+    await asker.locator(`#writing [data-find-ask-mode="find"]`).click();
+    await asker.locator("dialog[open]").waitFor();
+    for (const width of [1000, 1440]) {
+      await asker.setViewportSize({ width, height: 900 });
+      await asker.waitForTimeout(400);
+    }
+    await asker.keyboard.press("Escape");
+    await asker.waitForTimeout(400);
+    const listMoved = Math.round((await list()) - listWas);
+    assert.ok(Math.abs(listMoved) <= 2, `closing Search after two resizes leaves the reader where they were (moved ${listMoved}px)`);
+    const gap = await open({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    for (const above of [300, 30]) { // from the last section into the gap
+      await gap.evaluate((px) => scrollBy({ top: document.querySelector(".end").getBoundingClientRect().top - px - innerHeight / 2, behavior: "instant" }), above);
+      await still(gap);
+    }
+    const inGap = () => gap.evaluate(() => document.elementFromPoint(innerWidth / 2, innerHeight / 2) === document.body);
+    const lastArticle = () => gap.locator("#writing .wr a").last().evaluate((el) => { const b = el.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight; });
+    assert.deepEqual([await inGap(), await lastArticle()], [true, true], "the gap above the footer is at mid-screen, the last article above it");
+    await gap.setViewportSize({ width: 844, height: 390 });
+    await gap.waitForTimeout(400);
+    assert.ok(await lastArticle(), "turning the phone at the gap above the footer keeps the last article on screen");
+    await gap.setViewportSize({ width: 390, height: 844 });
+    await gap.waitForTimeout(400);
+    assert.ok(await inGap(), "turning the phone back returns to the gap above the footer");
     // From the opening, the stacked page starts paused, like any other stacked page.
     const opening = await open({ motion: true });
     await still(opening);

@@ -97,7 +97,7 @@ const clamp = (x) => Math.min(1, Math.max(0, x));
 function spot() {
   if (story.getBoundingClientRect().bottom >= innerHeight / 2) return null;
   const hit = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
-  const el = hit?.closest('main > :not(.hero), .end') ? hit.closest(':not(button, span, svg *)') : story.nextElementSibling; // the race's button and note can go; a chart is one thing
+  const el = hit?.closest('main > :not(.hero), .end') ? hit.closest(':not(button, span, svg *)') : here?.el ?? story.nextElementSibling; // the race's button and note can go; a chart is one thing; under a dialog or in a gap, keep the last block
   return { el, top: el.getBoundingClientRect().top };
 }
 
