@@ -78,6 +78,23 @@ for (const staleCopy of [
 
 assert.match(about, /<dt>Graduation<\/dt><dd>Jun 2026<\/dd>/);
 assert.match(about, /Graduated:<b> Jun 2026<\/b>/);
+
+// The site tells the same story as the résumé it links to.
+for (const [name, page] of [["index.html", html], ["about.html", about]]) {
+  const jobs = [...page.matchAll(/<div class="job">([\s\S]*?)<\/dd>/g)].map(([, job]) => job);
+  const at = jobs.findIndex((job) => job.includes("Symphony Digital Assets"));
+  assert.match(jobs[at], /<dt>Oct 2026 to now/, `${name}: Symphony start date`);
+  for (const text of ["<dt>Jan 2026 to Apr 2026", "National Cancer Centre Singapore", "AI Engineer Intern"]) {
+    assert.ok(jobs[at + 1].includes(text), `${name}: the job after Symphony has "${text}"`);
+  }
+  assert.doesNotMatch(page, /capstone/i, `${name}: the healthcare project is an internship project`);
+}
+assert.match(html, /<li>Symphony Digital Assets<\/li><li>National Cancer Centre Singapore<\/li>/);
+assert.doesNotMatch(about, /Honours with Merit/, "the résumé leaves the degree class out");
+assert.match(about, /using Bloomberg and Reuters \(LSEG\) API integrations/);
+assert.match(about, /Financial Analytics, Bloomberg, Reuters \(LSEG\), ICE<\/p>/);
+const resume = (path) => fs.readFileSync(new URL(`../${path}`, import.meta.url));
+assert.ok(resume("files/Resume_TonyKooYeLong.pdf").equals(resume("Resume_TonyKooYeLong.pdf")), "both résumé PDFs are the same file");
 // The 90% extraction figure never appears without what it was measured on.
 assert.match(html, /About 9 in 10 fields[\s\S]{0,200}Measured on a small sanitised sample, not in production\./);
 assert.match(about, /90% field-level extraction accuracy<\/\w+> on a sanitized evaluation sample/);
