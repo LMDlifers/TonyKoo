@@ -1,1298 +1,232 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tony Koo — AI, Data &amp; Quant Systems Portfolio</title>
-    <meta name="description"
-        content="Case studies in agentic analytics, legal NLP, quantitative engineering, and privacy-safe data systems." />
-    <meta name="keywords"
-        content="Tony Koo, Quantitative Developer, Fintech, Algorithmic Trading, Data Scientist, Machine Learning Engineer, NUS, Business Analytics, Python, R, Derivatives Pricing, Fixed Income, Yield Curves, Reinforcement Learning, Market Microstructure, High Frequency Trading, Risk Analytics, Stochastic Calculus, Portfolio Optimization, Financial Engineering, Quant Finance, Trading Systems, Options Pricing, Time Series Analysis" />
-    <meta name="author" content="Tony Koo" />
-
-    <!-- Open Graph / Social Media Meta Tags -->
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Tony Koo — AI, Data &amp; Quant Systems Portfolio" />
-    <meta property="og:description"
-        content="Case studies in agentic analytics, legal NLP, quantitative engineering, and privacy-safe data systems." />
-    <meta property="og:url" content="https://lmdlifers.github.io/TonyKoo/" />
-    <meta property="og:image"
-        content="https://lmdlifers.github.io/TonyKoo/images/portfolio/linkedin-preview.png" />
-    <meta property="og:image:secure_url"
-        content="https://lmdlifers.github.io/TonyKoo/images/portfolio/linkedin-preview.png" />
-    <meta property="og:image:type" content="image/png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="627" />
-    <meta property="og:image:alt" content="Tony Koo — AI, Data &amp; Quant Systems portfolio preview" />
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Tony Koo — AI, Data &amp; Quant Systems Portfolio" />
-    <meta name="twitter:description"
-        content="Case studies in agentic analytics, legal NLP, quantitative engineering, and privacy-safe data systems." />
-    <meta name="twitter:image"
-        content="https://lmdlifers.github.io/TonyKoo/images/portfolio/linkedin-preview.png" />
-
-    <!-- Additional SEO tags -->
-    <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="https://lmdlifers.github.io/TonyKoo/" />
-
-    <link rel="stylesheet" type="text/css" href="css/superslides.css">
-    <link rel="stylesheet" type="text/css" href="css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fancyapps/fancybox@3.5.7/dist/jquery.fancybox.min.css" />
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css"
-        integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-
-    <link rel="stylesheet" type="text/css" href="css/style.css">
-    <link rel="stylesheet" href="css/portfolio-field.css">
-    <link rel="stylesheet" href="css/log.css">
-
-    <link rel="icon" href="images/portfolio/tonykoo.png" type="image/png">
-
-
-    <!-- font styles -->
-    <!-- pixelify sans: wordmark, section titles, game labels -->
-    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
-    <!-- lato: body -->
-    <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,300;0,400;0,700;1,300;1,400&display=swap"
-        rel="stylesheet">
-    <!-- inconsolata: code -->
-    <link href="https://fonts.googleapis.com/css?family=Inconsolata:300,400,500,600,700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/guide-widget.css">
-<link rel="stylesheet" href="css/site-theme.css">
-<link rel="stylesheet" href="css/craft.css">
-<link rel="stylesheet" href="css/home.css"><link rel="stylesheet" href="css/motion.css"></head>
-
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tony Koo | AI agents that stop and ask</title>
+  <meta name="description" content="I build AI agents that stop and ask before they answer. Projects, experience and writing by Tony Koo.">
+  <meta name="author" content="Tony Koo">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tony Koo | AI agents that stop and ask">
+  <meta property="og:description" content="I build AI agents that stop and ask before they answer. Projects, experience and writing by Tony Koo.">
+  <meta property="og:url" content="https://lmdlifers.github.io/TonyKoo/">
+  <meta property="og:image" content="https://lmdlifers.github.io/TonyKoo/images/portfolio/linkedin-preview.png">
+  <meta property="og:image:secure_url" content="https://lmdlifers.github.io/TonyKoo/images/portfolio/linkedin-preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="627">
+  <meta property="og:image:alt" content="Tony Koo — AI, Data &amp; Quant Systems portfolio preview">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Tony Koo | AI agents that stop and ask">
+  <meta name="twitter:description" content="I build AI agents that stop and ask before they answer. Projects, experience and writing by Tony Koo.">
+  <meta name="twitter:image" content="https://lmdlifers.github.io/TonyKoo/images/portfolio/linkedin-preview.png">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://lmdlifers.github.io/TonyKoo/">
+  <link rel="icon" href="images/portfolio/tonykoo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=Geist+Mono&display=swap" rel="stylesheet">
+  <link rel="modulepreload" href="js/agent-demo.mjs">
+  <link rel="modulepreload" href="data/agent-demo.mjs">
+  <link rel="stylesheet" href="css/guide-widget.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/motion.css">
+</head>
 <body>
-    <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('darkMode')==='enabled')document.body.classList.add('dark-mode')}catch(_){}</script>
-    <a class="skip" href="#heroSection">Skip to content</a>
-    <nav id="navigation" class="shadow-sm navbar navbar-expand-lg" role="navigation" aria-label="Main navigation">
-        <a class="navbar-brand d-flex align-items-center" href="#" aria-label="Tony Koo - Home">
-            <img src="images/portfolio/tonykoo.png" alt="Tony Koo Logo" width="30" height="30"
-                class="d-inline-block align-text-top mr-2">
-            <span class="wordmark">T<b class="wmRest"><b>ony</b></b> K<b class="wmRest"><b>oo</b></b></span>
-        </a>
-
-        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav"
-            aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation menu">
-            <i class="fas fa-bars"></i>
-        </button>
-
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav">
-                <li class="nav-item">
-                    <a class="nav-link" href="#portfolio" aria-label="Navigate to Projects section">Projects</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#writing" aria-label="Navigate to Writing section">Writing</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="research/" aria-label="Open AI Engineering Research">Research</a>
-                </li>
-                <li class="nav-item">
-                    <button class="nav-link navFindButton" type="button" data-find-ask-trigger data-find-ask-mode="find" aria-expanded="false">Find</button>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#resume" aria-label="Navigate to Resume section">Resume</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#contact" aria-label="Navigate to Contact section">Contact</a>
-                </li>
-            </ul>
-            <!-- Dark Mode Toggle -->
-            <button id="darkModeToggle" class="dark-mode-toggle" aria-label="Switch to dark mode">
-                <i class="fas fa-moon"></i>
-            </button>
-        </div>
+  <script>document.documentElement.classList.add('js');if(matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 40em)').matches)document.documentElement.classList.add('story');try{if(localStorage.getItem('darkMode')==='enabled')document.body.classList.add('dark-mode')}catch(_){}</script>
+  <script>
+    // The scroll story needs js/agent-demo.mjs. If that did not run, go back to the stacked page.
+    addEventListener('load', () => { if (!window.storyRan) document.documentElement.classList.remove('story'); });
+    // Sections that used to be on this page: old bookmarks go to where they live now.
+    (() => {
+      const go = () => {
+        const id = location.hash.slice(1);
+        if (id === 'log') location.replace('log.html');
+        if (['about', 'reading', 'certifications', 'testimonials'].includes(id)) location.replace('about.html#' + id);
+      };
+      addEventListener('hashchange', go);
+      go();
+    })();
+  </script>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <nav class="nav w" aria-label="Main">
+      <a class="who" href="index.html">Tony Koo</a>
+      <a href="#portfolio">Work</a>
+      <a href="#resume">Experience</a>
+      <a href="#writing">Writing</a>
+      <button type="button" data-theme-toggle aria-label="Switch to dark mode">◐</button>
+      <a class="btn keep" href="#contact">Contact</a>
     </nav>
-
-    <header id="heroSection">
-        <div id="portfolioField">
-            <div class="fieldIntro">
-            <h1 class="heroTitle">
-                <span class="title-word">Tony Koo</span>
-                <span class="title-line">I build AI and quant systems whose results you can check.<span class="claimCaret" aria-hidden="true"></span></span>
-            </h1>
-            <div class="heroActions" aria-label="Primary actions">
-                <a class="heroButton heroButtonPrimary" href="#portfolio"><i class="fas fa-layer-group"></i> View Projects</a>
-                <a class="heroTextLink" href="#contact">Discuss a Project</a>
-            </div>
-            <p class="heroProofLine"><a class="heroProof" href="log.html">22 pages logged, latest added 22 Oct 2026</a></p>
-            <ul id="proof" class="proofStrip" aria-label="Results">
-                <li class="proofItem">
-                    <span class="proofValue">0.86s</span>
-                    <span class="proofLabel">Quant analytics latency</span>
-                    <span class="proofNote">Reduced APAC correlation analytics runtime from 6.09 seconds through workflow and computation optimization.</span>
-                </li>
-                <li class="proofItem">
-                    <span class="proofValue">~90%</span>
-                    <span class="proofLabel">Questionnaire field extraction</span>
-                    <span class="proofNote">Built a computer-vision workflow for medical PDF and image questionnaires with reviewable output boundaries. Approximate field-level accuracy on a project-scoped sanitized evaluation sample; not a production benchmark.</span>
-                </li>
-                <li class="proofItem">
-                    <span class="proofValue">RAG</span>
-                    <span class="proofLabel">Lower-cost LLM pipelines</span>
-                    <span class="proofNote">Designed Transformer, LangChain, and FAISS-backed caching paths for structured extraction and retrieval.</span>
-                </li>
-            </ul>
-            </div>
-            <div class="fieldScene" data-season="summer" data-cast="work" role="region" aria-labelledby="fieldHeading">
-                <div class="fieldToolbar">
-                    <h2 id="fieldHeading" class="fieldToolbarTitle">Explore the field</h2>
-                    <div class="fieldToolbarControls">
-                    <div class="fieldCastChoices" role="group" aria-label="Character cast" hidden>
-                        <button type="button" data-cast-choice="work" aria-pressed="true">Work</button>
-                        <button type="button" data-cast-choice="ideas" aria-pressed="false">Ideas</button>
-                        <button type="button" data-cast-choice="methods" aria-pressed="false">Methods</button>
-                    </div>
-                    </div>
-                </div>
-                <div class="fieldWorld">
-                <div class="fieldSeasonChoices" role="group" aria-label="Map season">
-                    <button type="button" data-season-choice="summer" aria-pressed="true" aria-label="Summer"><i class="fas fa-sun" aria-hidden="true"></i></button>
-                    <button type="button" data-season-choice="snow" aria-pressed="false" aria-label="Snow"><i class="fas fa-snowflake" aria-hidden="true"></i></button>
-                </div>
-                <a class="personaStation" data-persona="ai-engineer" data-casts="work" data-destination-label="Projects" data-x="0.28" data-y="0.62" style="--x: .28; --y: .62" href="#portfolio" aria-controls="fieldSelectionCard" aria-expanded="false">
-                    <img class="personaStill" src="images/portfolio-field/ai-engineer-still.png" alt="" width="128" height="160">
-                    <span class="personaAnimated" hidden aria-hidden="true"></span>
-                    <span class="personaLabel"><span class="personaRole">AI Engineer</span> <span class="personaDest">Projects</span></span>
-                    <span class="personaDescription">Build and inspect practical systems.</span>
-                </a>
-                <a class="personaStation" data-persona="researcher" data-casts="work ideas" data-destination-label="Research" data-x="0.50" data-y="0.49" style="--x: .50; --y: .49" href="research/" aria-controls="fieldSelectionCard" aria-expanded="false">
-                    <img class="personaStill" src="images/portfolio-field/researcher-still.png" alt="" width="128" height="160">
-                    <span class="personaAnimated" hidden aria-hidden="true"></span>
-                    <span class="personaLabel"><span class="personaRole">Researcher</span> <span class="personaDest">Research</span></span>
-                    <span class="personaDescription">Explore papers, experiments, and ideas.</span>
-                </a>
-                <a class="personaStation" data-persona="student" data-casts="work" data-destination-label="Background" data-x="0.72" data-y="0.62" style="--x: .72; --y: .62" href="#resume" aria-controls="fieldSelectionCard" aria-expanded="false">
-                    <img class="personaStill" src="images/portfolio-field/student-still.png" alt="" width="128" height="160">
-                    <span class="personaAnimated" hidden aria-hidden="true"></span>
-                    <span class="personaLabel"><span class="personaRole">Student</span> <span class="personaDest">Background</span></span>
-                    <span class="personaDescription">Follow my education and experience.</span>
-                </a>
-                <a class="personaStation" data-persona="writer" data-casts="ideas" data-destination-label="Writing" data-x="0.28" data-y="0.62" style="--x: .28; --y: .62" href="#writing" aria-controls="fieldSelectionCard" aria-expanded="false" hidden>
-                    <img class="personaStill" src="images/portfolio-field/writer-still.png" alt="" width="128" height="160">
-                    <span class="personaAnimated" hidden aria-hidden="true"></span>
-                    <span class="personaLabel"><span class="personaRole">Writer</span> <span class="personaDest">Writing</span></span>
-                    <span class="personaDescription">Turn project lessons into useful guides.</span>
-                </a>
-                <a class="personaStation" data-persona="reader" data-casts="ideas" data-destination-label="Reading" data-x="0.72" data-y="0.62" style="--x: .72; --y: .62" href="#reading" aria-controls="fieldSelectionCard" aria-expanded="false" hidden>
-                    <img class="personaStill" src="images/portfolio-field/reader-still.png" alt="" width="128" height="160">
-                    <span class="personaAnimated" hidden aria-hidden="true"></span>
-                    <span class="personaLabel"><span class="personaRole">Reader</span> <span class="personaDest">Reading</span></span>
-                    <span class="personaDescription">Explore the books and ideas behind the work.</span>
-                </a>
-                <a class="personaStation" data-persona="quant" data-casts="methods" data-destination-label="Quant projects" data-x="0.28" data-y="0.62" style="--x: .28; --y: .62" href="#portfolio" aria-controls="fieldSelectionCard" aria-expanded="false" hidden>
-                    <img class="personaStill" src="images/portfolio-field/quant-still.png" alt="" width="128" height="160">
-                    <span class="personaAnimated" hidden aria-hidden="true"></span>
-                    <span class="personaLabel"><span class="personaRole">Quant</span> <span class="personaDest">Projects</span></span>
-                    <span class="personaDescription">Explore quantitative models and analytical tools.</span>
-                </a>
-                <a class="personaStation" data-persona="architect" data-casts="methods" data-destination-label="Systems research" data-x="0.50" data-y="0.49" style="--x: .50; --y: .49" href="research/how-to-choose-a-system-boundary.html" aria-controls="fieldSelectionCard" aria-expanded="false" hidden>
-                    <img class="personaStill" src="images/portfolio-field/architect-still.png" alt="" width="128" height="160">
-                    <span class="personaAnimated" hidden aria-hidden="true"></span>
-                    <span class="personaLabel"><span class="personaRole">Architect</span> <span class="personaDest">Systems</span></span>
-                    <span class="personaDescription">See how I reason about system boundaries and reliability.</span>
-                </a>
-                <a class="personaStation" data-persona="investor" data-casts="methods" data-destination-label="Decision research" data-x="0.72" data-y="0.62" style="--x: .72; --y: .62" href="research/how-to-decide-under-uncertainty.html" aria-controls="fieldSelectionCard" aria-expanded="false" hidden>
-                    <img class="personaStill" src="images/portfolio-field/investor-still.png" alt="" width="128" height="160">
-                    <span class="personaAnimated" hidden aria-hidden="true"></span>
-                    <span class="personaLabel"><span class="personaRole">Investor</span> <span class="personaDest">Decisions</span></span>
-                    <span class="personaDescription">Study evidence, uncertainty, and the risks behind a choice.</span>
-                </a>
-                </div>
-                <div class="fieldSelectionCard pixelFrame" id="fieldSelectionCard" hidden>
-                    <img class="fieldSelectionPortrait" src="images/portfolio-field/ai-engineer-still.png" alt="" aria-hidden="true" width="64" height="80">
-                    <div>
-                        <strong class="fieldSelectionTitle"></strong>
-                        <p class="fieldSelectionDescription"></p>
-                        <p class="fieldSelectionStatus" hidden></p>
-                    </div>
-                    <a class="fieldSelectionLink" href="#portfolio">Open destination <span aria-hidden="true">↗</span></a>
-                    <button class="fieldSelectionClose" type="button" aria-label="Deselect character">×</button>
-                </div>
-                <div class="fieldFallbackLinks" aria-label="More ways to explore">
-                    <a href="#writing"><span class="personaRole">Writer</span> <span class="personaDest">Writing</span></a>
-                    <a href="#reading"><span class="personaRole">Reader</span> <span class="personaDest">Reading</span></a>
-                    <a href="#portfolio"><span class="personaRole">Quant</span> <span class="personaDest">Projects</span></a>
-                    <a href="research/how-to-choose-a-system-boundary.html"><span class="personaRole">Architect</span> <span class="personaDest">Systems</span></a>
-                    <a href="research/how-to-decide-under-uncertainty.html"><span class="personaRole">Investor</span> <span class="personaDest">Decisions</span></a>
-                </div>
-            </div>
+  </header>
+  <main id="main">
+    <div class="hero" id="story">
+      <!-- The demo's paused state, which is also what shows without JavaScript. Its numbers and SQL come from
+           data/agent-demo.mjs; scripts/check-home.mjs compares them. -->
+      <div class="stage told now4 stopped" id="stage">
+        <div class="photo"><picture><source media="(max-width: 1000px)" srcset="images/portfolio/portrait-1600.webp"><img src="images/portfolio/portrait-2600.webp" width="2600" height="2357" alt="Tony Koo in a black coat, smiling, under a wide pale sky"></picture><picture><source media="(max-width: 1000px)" srcset="images/portfolio/portrait-1600.webp"><img src="images/portfolio/portrait-2600.webp" width="2600" height="2357" alt=""></picture></div>
+        <div class="say">
+          <h1 tabindex="-1">I build AI agents that stop<br class="br"> and ask before they answer.</h1>
+          <p class="sub">I'm Tony Koo. I build AI systems in Singapore, and I started in quant finance. Scroll down, and you're the reviewer.</p>
+          <div class="btns"><a class="btn" href="#portfolio">See the work</a><a class="btn alt" href="files/Resume_TonyKooYeLong.pdf">Download résumé</a></div>
+          <a class="skip" id="review" href="#demo">Skip to the review</a>
         </div>
-    </header>
-
-
-    <!-- FEATURED PROJECTS -->
-    <section id="portfolio" class="portfolioSection section" aria-labelledby="workHeading">
-        <div class="container">
-            <h2 id="workHeading" class="sectionTitle">Selected work</h2>
-            <div class="workGrid">
-                <article class="workCard">
-                    <img class="workArt" src="images/cards/healthcare.svg" alt="" width="800" height="500" loading="lazy" decoding="async">
-                    <div class="workBody">
-                        <h3 class="workTitle" style="view-transition-name: wk-healthcare">Agentic Healthcare Analytics Chatbot</h3>
-                        <!-- Outcome reuses published text: Built and Problem lines of the previous card. -->
-                        <p class="workOutcome">A multi-agent workflow routes each question, writes the SQL, runs the statistics, and stops for human review before results are returned.</p>
-                        <p class="workContext">Clinical and research users need auditable ways to ask natural-language questions over complex healthcare data without losing traceability.</p>
-                        <ul class="workStack" aria-label="Stack"><li>LangGraph</li><li>SQL</li><li>Agentic AI</li><li>Human-in-the-Loop</li></ul>
-                        <a class="workLink" href="reports/agentic-healthcare-analytics.html">Read the case study <span aria-hidden="true">→</span></a>
-                    </div>
-                </article>
-                <article class="workCard">
-                    <img class="workArt" src="images/cards/extraction.svg" alt="" width="800" height="500" loading="lazy" decoding="async">
-                    <div class="workBody">
-                        <h3 class="workTitle" style="view-transition-name: wk-extraction">Self-RL &amp; RAG Extraction Pipelines</h3>
-                        <!-- Outcome reuses published text: Built line of the previous card. -->
-                        <p class="workOutcome">RAG pipelines with FAISS-backed semantic caching, computer-vision extraction, and a data-efficient self-RL loop for iterative output improvement.</p>
-                        <p class="workContext">Convert unstructured PDF and questionnaire content into reliable structured outputs while controlling LLM latency and cost.</p>
-                        <ul class="workStack" aria-label="Stack"><li>Python</li><li>RAG</li><li>FAISS</li><li>Reinforcement Learning</li></ul>
-                        <a class="workLink" href="reports/faiss-caching-llm-cost-latency.html">Read the technical note <span aria-hidden="true">→</span></a>
-                    </div>
-                </article>
-                <article class="workCard">
-                    <img class="workArt" src="images/cards/yield-curve.svg" alt="" width="800" height="500" loading="lazy" decoding="async">
-                    <div class="workBody">
-                        <h3 class="workTitle" style="view-transition-name: wk-yield-curve">Fixed Income Analytics: Yield Curve Modeling</h3>
-                        <!-- Outcome reuses published text: Built and Problem lines of the previous card. -->
-                        <p class="workOutcome">Yield curve fitting in Python with Nelson-Siegel and Svensson parametric models plus monotone convex interpolation, integrated with Excel through VBA.</p>
-                        <p class="workContext">Built to improve fixed income pricing accuracy for institutional clients in energy derivatives markets.</p>
-                        <ul class="workStack" aria-label="Stack"><li>Python</li><li>NumPy</li><li>SciPy</li><li>VBA</li></ul>
-                        <a class="workLink" href="reports/yield-curve-quant-engineering-notes.html">Read the quant note <span aria-hidden="true">→</span></a>
-                    </div>
-                </article>
-                <article class="workCard">
-                    <img class="workArt" src="images/cards/judicial.svg" alt="" width="800" height="500" loading="lazy" decoding="async">
-                    <div class="workBody">
-                        <h3 class="workTitle" style="view-transition-name: wk-judicial">Judicial Analytics: Legal NLP</h3>
-                        <!-- Outcome reuses published text: Built and Problem lines of the previous card. -->
-                        <p class="workOutcome">A legal text pipeline with temporal isolation and leakage checks, benchmarking Legal-BERT embeddings against traditional ML baselines.</p>
-                        <p class="workContext">Litigation risk assessment requires structured features from lengthy judgments while avoiding hindsight bias and target leakage.</p>
-                        <ul class="workStack" aria-label="Stack"><li>NLP</li><li>Legal-BERT</li><li>XGBoost</li><li>Leakage Control</li></ul>
-                        <a class="workLink" href="reports/judicial-analytics-legal-nlp.html">Read the case study <span aria-hidden="true">→</span></a>
-                    </div>
-                </article>
-            </div>
-            <h3 class="workListHeading">More projects</h3>
-            <ul class="workList">
-                <li><span class="workListTitle">IBKR Mean-Reversion Trading Prototype</span> <span class="workListLine"><strong>Team project.</strong> An Ornstein–Uhlenbeck signal model on historical SPY data from IBKR. <strong>Tony's contribution:</strong> the strategy and signal calculations, equity adaptation, and documentation. It does not substantiate live profitability, production deployment, or walk-forward results.</span> <a href="https://github.com/df-Nic/Trading-Algo" target="_blank" rel="noopener">Team repository</a></li>
-                <li><span class="workListTitle">RentLock: Smart Contract Escrow dApp</span> <span class="workListLine">A decentralized escrow workflow for rental deposits, with lease lifecycle states and verifier escalation.</span> <a href="reports/rentlock-escrow-dapp.html">Case study</a></li>
-                <li><span class="workListTitle">Smoodee: Sustainable Food Tech Startup</span> <span class="workListLine">Co-founded startup turning blemished produce into value-added products.</span></li>
-                <li><span class="workListTitle">Loan Default Analytics Pipeline</span> <span class="workListLine">Credit default risk modelling in PySpark, kept interpretable for business users.</span> <a href="reports/loan-default-analytics.html">Case study</a></li>
-                <li><span class="workListTitle">FairTracker: Event Management &amp; Analytics Platform</span> <span class="workListLine">A geospatial event tracking app with Google Maps, geolocation and MySQL.</span></li>
-                <li><span class="workListTitle">WelfareHome: Social Impact Web Platform</span> <span class="workListLine">A web platform for elderly care: appointment booking, resource management and role-based access.</span></li>
-                <li><span class="workListTitle">Black-Scholes Options Analytics Dashboard</span> <span class="workListLine">An options pricing calculator with Greeks visualization in Streamlit and Plotly.</span></li>
-            </ul>
+        <div class="act w">
+          <ol class="beats" id="beats">
+            <li class="past"><h2>It reads the question</h2><p>This is a replay on made-up data. No model is called.</p></li>
+            <li class="past"><h2>It writes its own query</h2><p>One line of it leaves some patients out.</p></li>
+            <li class="past"><h2>It gets an answer</h2><p>412 referrals, four clinics. South looks fastest, at 30 days.</p></li>
+            <li class="on" aria-current="step"><h2>Then it stops, and asks you</h2><p>The picture stays grey until somebody checks the answer.</p></li>
+            <li><h2>Checked, the answer flips</h2><p>Count everyone and South goes from fastest to slowest.</p></li>
+          </ol>
+          <div class="demo" id="demo">
+            <div class="ask"><b>Which clinic treats patients fastest after a referral?</b><span>Replay on made-up data. No model is called.</span></div>
+            <div class="part p1 on"><div><div>
+              <p class="cap" id="query">Query</p>
+              <pre class="sql" id="sql" tabindex="0" role="region" aria-labelledby="query">SELECT clinic,
+  round(avg(treated_day - referred_day)) AS days
+FROM referrals
+<mark>WHERE treated_day IS NOT NULL</mark>
+GROUP BY clinic;</pre>
+            </div></div></div>
+            <div class="part p2 on"><div><div>
+              <p class="cap">Average days waited, by clinic</p>
+              <div class="bars" id="bars">
+                <div data-k="North"><span>North</span><span><i style="--v: 35"></i></span><span class="v">35 days</span></div>
+                <div data-k="East"><span>East</span><span><i style="--v: 43"></i></span><span class="v">43 days</span></div>
+                <div data-k="South" class="hot"><span>South</span><span><i style="--v: 30"></i></span><span class="v">30 days</span></div>
+                <div data-k="West"><span>West</span><span><i style="--v: 37"></i></span><span class="v">37 days</span></div>
+              </div>
+            </div></div></div>
+            <div class="part p3 on"><div><div class="gate" id="gate"><p id="msg" aria-live="polite" tabindex="-1"><b>Check this first.</b> I left out 57 patients who are still waiting, and 37 of them are at South.</p><div class="btns" id="btns"></div></div></div></div>
+          </div>
         </div>
+      </div>
+    </div>
+    <div class="w">
+      <p class="foot">Modelled on my internship project at the National Cancer Centre Singapore, where a clinician reviews results before they go out. <a href="#p1">How it works</a></p>
+      <ul class="places" aria-label="Where I have worked and studied"><li>Symphony Digital Assets</li><li>National Cancer Centre Singapore</li><li>SKEZI, Paris</li><li>Tradition Energy</li><li>National University of Singapore</li></ul>
+    </div>
+
+    <section>
+      <div class="w res">
+        <div class="panel inv tint">
+          <h2>6.09 seconds down to 0.86</h2>
+          <p>Correlation analytics for Asia-Pacific markets, rebuilt at Tradition Energy.<span id="live" hidden> The bars run in real time.</span></p>
+          <div class="race" id="race"><div class="lane"><b>6.09s</b><i></i></div><div class="lane fast"><b>0.86s</b><i></i></div></div>
+          <button type="button" class="btn alt" id="again" hidden>Run it again</button>
+        </div>
+        <div class="panel nine tint" style="--t: var(--sand)">
+          <h2>About 9 in 10 fields read correctly</h2>
+          <p>Medical questionnaires, scanned and turned into data. Measured on a small sanitised sample, not in production.</p>
+          <div class="form" aria-hidden="true"><span style="--i: 0">✓</span><span style="--i: 1">✓</span><span style="--i: 2">✓</span><span style="--i: 3">✓</span><span style="--i: 4">✓</span><span style="--i: 5">✓</span><span style="--i: 6">✓</span><span style="--i: 7" class="q">?</span><span style="--i: 8">✓</span><span style="--i: 9">✓</span></div>
+        </div>
+      </div>
     </section>
 
-    <section id="log" class="logSection section" aria-labelledby="logHeading">
-        <div class="container">
-            <h2 id="logHeading" class="sectionTitle">Lab log</h2>
-            <p class="logLead">Date each page was added to this site.</p>
-            <ol class="logList">
-                <li class="logEntry" data-date="2026-10-22" data-kind="article" data-href="research/when-a-website-needs-a-digital-twin.html" data-destination="research/"><img class="questMark" src="images/ui/quest-done.svg" alt="" aria-hidden="true" width="12" height="12"> <time datetime="2026-10-22" title="Added to site">22 Oct 2026</time> <a href="research/when-a-website-needs-a-digital-twin.html">When a website needs a digital twin</a> <span class="logKind">Article</span></li>
-                <li class="logEntry" data-date="2026-10-22" data-kind="article" data-href="research/how-agent-loops-work.html" data-destination="research/"><img class="questMark" src="images/ui/quest-done.svg" alt="" aria-hidden="true" width="12" height="12"> <time datetime="2026-10-22" title="Added to site">22 Oct 2026</time> <a href="research/how-agent-loops-work.html">How agent loops work</a> <span class="logKind">Article</span></li>
-                <li class="logEntry" data-date="2026-10-17" data-kind="article" data-href="research/how-coding-agents-find-and-change-code.html" data-destination="research/"><img class="questMark" src="images/ui/quest-done.svg" alt="" aria-hidden="true" width="12" height="12"> <time datetime="2026-10-17" title="Added to site">17 Oct 2026</time> <a href="research/how-coding-agents-find-and-change-code.html">How coding agents find and change code</a> <span class="logKind">Article</span></li>
-                <li class="logEntry" data-date="2026-10-17" data-kind="article" data-href="research/from-specification-to-verified-release.html" data-destination="research/"><img class="questMark" src="images/ui/quest-done.svg" alt="" aria-hidden="true" width="12" height="12"> <time datetime="2026-10-17" title="Added to site">17 Oct 2026</time> <a href="research/from-specification-to-verified-release.html">From specification to verified release</a> <span class="logKind">Article</span></li>
-                <li class="logEntry" data-date="2026-10-15" data-kind="article" data-href="research/when-an-ml-model-is-ready.html" data-destination="research/"><img class="questMark" src="images/ui/quest-done.svg" alt="" aria-hidden="true" width="12" height="12"> <time datetime="2026-10-15" title="Added to site">15 Oct 2026</time> <a href="research/when-an-ml-model-is-ready.html">When an ML model is ready for production</a> <span class="logKind">Article</span></li>
-            </ol>
-            <a class="logMore" href="log.html">Full lab log</a>
+    <section id="portfolio">
+      <div class="w">
+        <h2>Four projects, and how each one works</h2>
+        <div class="tiles">
+          <article class="tile wide tint" style="--t: var(--sky)" id="p1">
+            <div>
+              <h3 class="workTitle" style="view-transition-name: wk-healthcare">Healthcare analytics agents</h3>
+              <p>Clinicians ask in plain English. Agents write the SQL and run the statistics, then wait for a person before anything is delivered. An internship project, not in clinical use.</p>
+              <p class="st">LangGraph, SQL, DuckDB, ClinicalBERT</p>
+              <a class="go" href="reports/agentic-healthcare-analytics.html">Read the case study</a>
+            </div>
+            <figure>
+              <ol class="flow"><li>Question</li><li style="--i: 1">Router</li><li style="--i: 2">SQL agent</li><li style="--i: 3">Statistics</li><li style="--i: 4" class="stop">Clinician review</li><li style="--i: 9">Answer</li></ol>
+              <figcaption>The run pauses at Clinician review until a person approves it.</figcaption>
+            </figure>
+          </article>
+          <article class="tile tint" style="--t: var(--sand)">
+            <div>
+              <h3 class="workTitle" style="view-transition-name: wk-extraction">A cache that knows when not to answer</h3>
+              <p>Reusing a past answer saves a model call, but only if the match is safe. Every reuse has to pass four checks.</p>
+              <p class="st">Python, FAISS, RAG, LangChain</p>
+              <a class="go" href="reports/faiss-caching-llm-cost-latency.html">Read the technical note</a>
+            </div>
+            <figure>
+              <div class="scroll" tabindex="0" role="region" aria-label="Four checks on three example requests"><table class="tb"><thead><tr><th>Request</th><th>Similar</th><th>Same access</th><th>Fresh</th><th>Same prompt</th><th>Result</th></tr></thead><tbody><tr><td>Reworded question</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Reuse</td></tr><tr><td>Another team asks it</td><td>Yes</td><td class="n">No</td><td>Yes</td><td>Yes</td><td>Call model</td></tr><tr><td>Asked a month later</td><td>Yes</td><td>Yes</td><td class="n">No</td><td>Yes</td><td>Call model</td></tr></tbody></table></div>
+              <figcaption>Example requests.</figcaption>
+            </figure>
+          </article>
+          <article class="tile tint" style="--t: var(--sky)">
+            <div>
+              <h3 class="workTitle" style="view-transition-name: wk-yield-curve">Yield curves without false jumps</h3>
+              <p>Join market rates with straight lines and the implied forward rates jump at every maturity. A monotone fit removes the jumps. It also fits Nelson-Siegel and Svensson models, and runs from Excel.</p>
+              <p class="st">Python, SciPy, VBA</p>
+              <a class="go" href="reports/yield-curve-quant-engineering-notes.html">Read the quant note</a>
+            </div>
+            <figure>
+              <svg viewBox="0 0 640 265" role="img" aria-label="Forward rates over ten years: straight-line method jumps at each maturity, monotone fit is continuous"><g style="stroke:var(--line)"><path d="M40 190H600M40 110H600M40 30H600"/></g><text class="y" x="0" y="195">3%</text><text class="y" x="0" y="115">4%</text><text class="y" x="0" y="35">5%</text><path d="M40.0,182.0 44.7,182.0 49.3,182.0 54.0,182.0 58.7,182.0 63.3,182.0 68.0,182.0 72.7,182.0 77.3,182.0 82.0,182.0 86.7,182.0 91.3,182.0 96.0,182.0 96.0,154.0 100.7,149.3 105.3,144.7 110.0,140.0 114.7,135.3 119.3,130.7 124.0,126.0 128.7,121.3 133.3,116.7 138.0,112.0 142.7,107.3 147.3,102.7 152.0,98.0 152.0,142.8 156.7,141.9 161.3,140.9 166.0,140.0 170.7,139.1 175.3,138.1 180.0,137.2 184.7,136.3 189.3,135.3 194.0,134.4 198.7,133.5 203.3,132.5 208.0,131.6 208.0,161.6 217.3,163.1 226.7,164.5 236.0,166.0 245.3,167.5 254.7,168.9 264.0,170.4 273.3,171.9 282.7,173.3 292.0,174.8 301.3,176.3 310.7,177.7 320.0,179.2 320.0,115.2 329.3,112.4 338.7,109.6 348.0,106.8 357.3,104.0 366.7,101.2 376.0,98.4 385.3,95.6 394.7,92.8 404.0,90.0 413.3,87.2 422.7,84.4 432.0,81.6 432.0,91.9 446.0,88.4 460.0,84.9 474.0,81.5 488.0,78.0 502.0,74.5 516.0,71.1 530.0,67.6 544.0,64.1 558.0,60.7 572.0,57.2 586.0,53.7 600.0,50.3" fill="none" style="stroke:var(--mute)" stroke-width="2" stroke-dasharray="5 4"/><path d="M40.0,194.6 44.7,194.3 49.3,193.5 54.0,192.2 58.7,190.4 63.3,188.0 68.0,185.1 72.7,181.7 77.3,177.8 82.0,173.4 86.7,168.4 91.3,162.9 96.0,156.8 96.0,156.8 100.7,146.4 105.3,137.4 110.0,130.0 114.7,124.1 119.3,119.7 124.0,116.9 128.7,115.5 133.3,115.7 138.0,117.4 142.7,120.7 147.3,125.4 152.0,131.7 152.0,131.7 156.7,131.1 161.3,131.0 166.0,131.2 170.7,132.0 175.3,133.1 180.0,134.6 184.7,136.6 189.3,139.0 194.0,141.9 198.7,145.1 203.3,148.8 208.0,152.9 208.0,152.9 217.3,163.0 226.7,171.0 236.0,177.0 245.3,180.9 254.7,182.8 264.0,182.7 273.3,180.5 282.7,176.2 292.0,169.9 301.3,161.6 310.7,151.2 320.0,138.8 320.0,138.8 329.3,127.9 338.7,118.3 348.0,109.8 357.3,102.5 366.7,96.3 376.0,91.4 385.3,87.6 394.7,84.9 404.0,83.5 413.3,83.2 422.7,84.1 432.0,86.2 432.0,86.2 446.0,82.6 460.0,79.3 474.0,76.3 488.0,73.6 502.0,71.2 516.0,69.2 530.0,67.4 544.0,66.0 558.0,64.9 572.0,64.1 586.0,63.7 600.0,63.5" fill="none" style="stroke:var(--acc)" stroke-width="3.5"/><text x="330" y="205">Straight lines: jumps</text><text class="fit" x="600" y="122" text-anchor="end" style="fill:var(--acc);font-weight:600">Monotone fit: no jumps</text><text x="40" y="255">Today</text><text x="300" y="255">5 years</text><text x="600" y="255" text-anchor="end">10 years</text></svg>
+              <figcaption>Forward rates from made-up market rates.</figcaption>
+            </figure>
+          </article>
+          <article class="tile wide tint" style="--t: var(--sand)">
+            <div>
+              <h3 class="workTitle" style="view-transition-name: wk-judicial">Legal prediction without the answer key</h3>
+              <p>A court judgment contains its own outcome. The pipeline hides the parts that reveal it, so a model can't score well by reading the ending.</p>
+              <p class="st">Legal-BERT, XGBoost</p>
+              <a class="go" href="reports/judicial-analytics-legal-nlp.html">Read the case study</a>
+            </div>
+            <figure>
+              <p class="judg">The claimant slipped on a wet floor on 3 March. The shop had put out no warning sign. <s>The court finds the shop liable</s> and <s>awards damages of $12,000.</s></p>
+              <figcaption>Invented judgment. The ruling and the award are hidden from the model.</figcaption>
+            </figure>
+          </article>
         </div>
+        <p class="more">Also built: <a href="https://github.com/df-Nic/Trading-Algo" target="_blank" rel="noopener">a mean-reversion trading prototype</a> (team project), <a href="reports/loan-default-analytics.html">loan default models in PySpark</a>, <a href="reports/rentlock-escrow-dapp.html">a rental escrow contract</a> and <a href="about.html#projects">four more</a>.</p>
+      </div>
     </section>
 
-    <section id="about" class="aboutSection section" aria-label="About section">
-        <div class="container">
-            <div class="row">
-                <!-- Code -->
-                <div id="code" role="region" aria-label="Personal information displayed as JSON">
-                    <div id="console">
-                        <div class="console-header">
-                            <span class="console-title">tony-koo.json</span>
-                        </div>
-                        <div class="console-content">
-                            {
-                            <br />
-                            <span class="jsonDetails">
-                                <span class="json-key">"name"</span>: <span class="json-string">"Tony Koo Ye
-                                    Long"</span>,
-                            </span>
-                            <br />
-                            <span class="jsonDetails">
-                                <span class="json-key">"education"</span>: <span class="json-string">"National
-                                    University of Singapore"</span>,
-                            </span>
-                            <br />
-                            <span class="jsonDetails">
-                                <span class="json-key">"degree"</span>: <span class="json-string">"BSc. Business
-                                    Analytics (Computing)"</span>,
-                            </span>
-                            <br />
-                            <span class="jsonDetails">
-                                <span class="json-key">"specialisation"</span>: <span class="json-string">"Quantitative
-                                    Finance, Agentic Analytics &amp; Data Systems"</span>,
-                            </span>
-                            <br />
-                            <span class="jsonDetails">
-                                <span class="json-key">"graduation"</span>: <span class="json-string">"Jun
-                                    2026"</span>,
-                            </span>
-                            <br />
-                            <span class="jsonDetails">
-                                <span class="json-key">"knownLanguages"</span>: [<span
-                                    class="json-string">"Python"</span>, <span class="json-string">"SQL"</span>, <span
-                                    class="json-string">"Java"</span>, <span class="json-string">"R"</span>, <span
-                                    class="json-string">"VBA"</span>, <span class="json-string">"JavaScript"</span>],
-                            </span>
-                            <br />
-                            <span class="jsonDetails">
-                                <span class="json-key">"focus"</span>: [<span class="json-string">"Quantitative
-                                    Development"</span>, <span class="json-string">"Agentic AI"</span>,
-                                <span class="json-string">"Financial Analytics"</span>, <span
-                                    class="json-string">"Privacy-Safe Data Systems"</span>],
-                            </span>
-                            <br />
-                            <span class="jsonDetails">
-                                <span class="json-key">"resume"</span>: <span class="json-string">"
-                                    <a href="./files/Resume_TonyKooYeLong.pdf" download="Resume_TonyKooYeLong.pdf">
-                                        Resume_TonyKooYeLong.pdf
-                                    </a>"</span>,
-                            </span>
-                            <br />
-                            <span class="jsonDetails">
-                                <span class="json-key">"github"</span>: <span class="json-string">"
-                                    <a href="https://github.com/LMDlifers">
-                                        https://github.com/LMDlifers
-                                    </a>"</span>,
-                            </span>
-                            <br />
-                            <span class="jsonDetails">
-                                <span class="json-key">"email"</span>: <span class="json-string">"
-                                    <a href="mailto:tonykooyelong@u.nus.edu">
-                                        tonykooyelong@u.nus.edu
-                                    </a>"</span>
-                            </span>
-                            <br />
-                            }
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    <section id="resume">
+      <div class="w">
+        <h2>Experience</h2>
+        <dl class="jobs">
+          <div class="job"><dt>Oct 2026 to now</dt><dd><b>Symphony Digital Assets</b> Analyst Programmer</dd></div>
+          <div class="job"><dt>Jan 2026 to Apr 2026</dt><dd><b>National Cancer Centre Singapore</b> AI Engineer Intern<p>A multi-agent system that lets clinicians query oncology data in plain English, with a person checking every result.</p></dd></div>
+          <div class="job"><dt>Jul 2025 to Dec 2025</dt><dd><b>SKEZI, Paris</b> Data Scientist Intern<p>Retrieval pipelines, semantic caching and questionnaire extraction.</p></dd></div>
+          <div class="job"><dt>Summers 2024 and 2025</dt><dd><b>Tradition Energy</b> Quantitative Developer Intern<p>Yield curves and correlation analytics on Bloomberg and Reuters (LSEG) data.</p></dd></div>
+          <div class="job"><dt>Aug 2023 to Jun 2026</dt><dd><b>National University of Singapore</b> BSc Business Analytics (Computing)</dd></div>
+        </dl>
+        <div class="links"><a class="go" href="about.html">Full experience, skills and reading</a><a class="go" href="files/Resume_TonyKooYeLong.pdf">Download the résumé</a></div>
+      </div>
     </section>
 
-    <!-- RESUME -->
-    <section id="resume" class="resumeSection section" aria-label="Resume section">
-        <div class="container resumePriorityWrap" aria-label="Recruiter resume summary">
-            <h2 class="sectionTitle">Experience</h2>
-            <div class="resumePriorityGrid">
-                <article class="resumePriorityCard">
-                    <h3>Data Scientist Intern, SKEZI</h3>
-                    <span>Current AI/Data Role</span>
-                    <p>French NLP, API extraction, PII-safe text processing, topic detection, and portfolio-safe RAG/CV evidence.</p>
-                </article>
-                <article class="resumePriorityCard">
-                    <h3>Quantitative Developer Intern, Tradition Energy</h3>
-                    <span>Quant Engineering</span>
-                    <p>Yield curves, derivatives tooling, Bloomberg/LSEG integrations, and APAC analytics runtime improvement from 6.09s to 0.86s.</p>
-                </article>
-                <article class="resumePriorityCard">
-                    <h3>NUS Business Analytics + Finance Diploma</h3>
-                    <span>Foundation</span>
-                    <p>Business analytics, programming, econometrics, financial risk, client operations, and medical operations experience.</p>
-                </article>
-            </div>
-        </div>
-        <p class="resumeDownload"><a href="./files/Resume_TonyKooYeLong.pdf" target="_blank" rel="noopener">Download résumé PDF <span aria-hidden="true">↗</span></a></p>
-
-        <details class="resumeDetails container">
-            <summary>View full experience, education, and skills</summary>
-            <div class="resumeDetailsInner">
-        <!-- EXPERIENCE -->
-        <h3 class="sectionTagline">Work Experience</h3>
-        <div class="container resumeTimelineWrap">
-            <div class="resumeExperienceGroup">
-                <p class="resumeTimelineLabel">Featured Experience</p>
-                <!-- SKEZI -->
-                <div class="row resumeSubsection resumeSubsectionFeatured">
-                    <div class="col-md-1">
-                        <img class="resumeIcon" src="images/experience/skezi_logo.jpg" alt="SKEZI logo" />
-                    </div>
-                    <div class="col-md-9">
-                        <p class="resumeName">SKEZI</p>
-                        <p class="resumeRole">Data Scientist Intern</p>
-                        <p class="resumeDesc">French NLP, API extraction, PII-safe processing, and topic detection</p>
-                        <ul class="resumeList">
-                            <li>Performed API-based data extraction to streamline information processing and improve workflow efficiency.</li>
-                            <li>Cleaned and lemmatized French-language text with <b>SpaCy</b>, removing PII for regulatory compliance.</li>
-                            <li>Applied <b>BERT</b>, TF-IDF, LLM workflows, and <b>HDBSCAN</b> clustering for topic detection.</li>
-                            <li>Prototyped RAG, FAISS caching, and computer-vision questionnaire extraction workflows; the project-scoped workflow reached approximately <b><span class="accent-success">90% field-level extraction accuracy</span></b> on a sanitized evaluation sample.</li>
-                        </ul>
-                        <div>
-                            <span class="resumeSkill">Python</span>
-                            <span class="resumeSkill">SpaCy</span>
-                            <span class="resumeSkill">BERT</span>
-                            <span class="resumeSkill">RAG</span>
-                            <span class="resumeSkill">LangChain</span>
-                            <span class="resumeSkill">FAISS</span>
-                            <span class="resumeSkill">Transformers</span>
-                            <span class="resumeSkill">Computer Vision</span>
-                            <span class="resumeSkill">HDBSCAN</span>
-                            <span class="resumeSkill">LLMs</span>
-                            <span class="resumeSkill">GDPR</span>
-                        </div>
-                    </div>
-                    <div class="col-md-2">
-                        <p class="resumeDateLoc">Jul 25 - Current</p>
-                        <p class="resumeDateLoc">Paris, France</p>
-                    </div>
-                </div>
-
-                <!-- Tradition -->
-                <div class="row resumeSubsection resumeSubsectionFeatured">
-                    <div class="col-md-1">
-                        <img class="resumeIcon" src="images/experience/trads_logo.jpg" alt="Tradition Energy logo" />
-                    </div>
-                    <div class="col-md-9">
-                        <p class="resumeName">Tradition Energy</p>
-                        <p class="resumeRole">Quantitative Developer Intern</p>
-                        <p class="resumeDesc">Financial derivatives analytics and quantitative tooling</p>
-                        <ul class="resumeList">
-                            <li>Engineered automated yield curve construction workflows using interpolation techniques to
-                                support high-precision pricing for complex financial derivatives.</li>
-                            <li>Synthesised academic methodologies into bespoke quantitative models, bridging theoretical
-                                research and production-ready analytical tools.</li>
-                            <li>Developed high-performance correlation analytics for APAC markets using Bloomberg and LSEG
-                                API integrations, reducing calculation time from <b>6.09s to 0.86s</b>.
-                            </li>
-                            <li>Supported new financial-product work by combining market data analysis, modelling, and client-facing spreadsheet tooling.</li>
-                        </ul>
-                        <div>
-                            <span class="resumeSkill">Python</span>
-                            <span class="resumeSkill">VBA</span>
-                            <span class="resumeSkill">Quantitative Finance</span>
-                            <span class="resumeSkill">Financial Analytics</span>
-                        </div>
-                    </div>
-                    <div class="col-md-2">
-                        <p class="resumeDateLoc">May 24 - Aug 24</p>
-                        <p class="resumeDateLoc">May 25 - Jul 25</p>
-                        <p class="resumeDateLoc">Singapore</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="resumeExperienceGroup">
-                <p class="resumeTimelineLabel">Earlier Experience</p>
-                <div class="row resumeSubsection resumeSubsectionCompact resumeSubsectionSecondary">
-                    <div class="col-md-1">
-                        <div class="resumeIconFallback" aria-hidden="true">
-                            <i class="fas fa-briefcase-medical"></i>
-                        </div>
-                    </div>
-                    <div class="col-md-9">
-                        <p class="resumeName">Military Medical Institute</p>
-                        <p class="resumeRole">Medical Technician</p>
-                        <p class="resumeDesc">Singapore Armed Forces medical operations and patient-record discipline</p>
-                        <ul class="resumeList">
-                            <li>Provided immediate medical assistance during emergencies and supported patient stabilization in high-pressure situations.</li>
-                            <li>Maintained patient records and medical logs to support communication across medical teams.</li>
-                        </ul>
-                    </div>
-                    <div class="col-md-2">
-                        <p class="resumeDateLoc">Jul 21 - Aug 23</p>
-                        <p class="resumeDateLoc">Singapore</p>
-                    </div>
-                </div>
-                <div class="row resumeSubsection resumeSubsectionCompact resumeSubsectionSecondary">
-                    <div class="col-md-1">
-                        <img class="resumeIcon" src="images/experience/trads_logo.jpg" alt="Tradition Energy logo" />
-                    </div>
-                    <div class="col-md-9">
-                        <p class="resumeName">Tradition Energy Singapore</p>
-                        <p class="resumeRole">Middle Office Analyst Intern</p>
-                        <p class="resumeDesc">Client onboarding, trade operations, and cross-office coordination</p>
-                        <ul class="resumeList">
-                            <li>Supported onboarding for 20+ international clients by streamlining existing SOPs.</li>
-                            <li>Coordinated with trading desks, operations teams, and London HQ to support accurate high-volume trade execution.</li>
-                        </ul>
-                    </div>
-                    <div class="col-md-2">
-                        <p class="resumeDateLoc">Sep 20 - May 21</p>
-                        <p class="resumeDateLoc">Singapore</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- EDUCATION -->
-        <h3 class="sectionTagline">Education</h3>
-        <div class="container">
-            <!-- nus -->
-            <div class="row resumeSubsection">
-                <div class="col-md-1">
-                    <img class="resumeIcon" src="images/education/logo_nus.png" />
-                </div>
-                <div class="col-md-9">
-                    <p class="resumeName">National University of Singapore</p>
-                    <p class="resumeDesc">School of Computing</p>
-                    <p class="resumeDesc">BSc. in Business Analytics (Computing)
-                    </p>
-                    <ul class="resumeList">
-                        <li>University Engineering Scholarship</li>
-                        <li>Sustainability Exchange Champion</li>
-                        <li>Tembusu College</li>
-                        <li>Grade:<b> Honours with Merit</b></li>
-                        <li>Graduated:<b> Jun 2026</b></li>
-                    </ul>
-                    <br>
-                    <p class="resumeSubheader">Relevant Coursework</p>
-                    <ul class="resumeList">
-                        <li>Advanced Analytics with Big Data Technologies</li>
-                        <li>Machine Learning</li>
-                        <li>Quantitative Finance</li>
-                        <li>Big Data &amp; Machine Learning</li>
-                        <li>Econometric Modelling</li>
-                        <li>Blockchain Technology</li>
-                        <li>Data Management and Visualisation</li>
-                        <li>Probability and Statistics</li>
-                        <li>Calculus &amp; Linear Algebra</li>
-                        <li>Programming Methodology I &amp; II</li>
-                        <li>Data Structures and Algorithms</li>
-                        <li>Application Systems Development</li>
-                    </ul>
-                    <div>
-                        <span class="resumeSkill">Python</span>
-                        <span class="resumeSkill">R</span>
-                        <span class="resumeSkill">MySQL</span>
-                        <span class="resumeSkill">Java</span>
-                        <span class="resumeSkill">HTML</span>
-                        <span class="resumeSkill">CSS</span>
-                        <span class="resumeSkill">JavaScript</span>
-                        <span class="resumeSkill">Tableau</span>
-                        <span class="resumeSkill">AWS</span>
-                        <span class="resumeSkill">Figma</span>
-                        <span class="resumeSkill">VBA</span>
-                        <span class="resumeSkill">Git</span>
-                    </div>
-                    <br>
-                    <br>
-                    <br>
-                </div>
-                <div class="col-md-2">
-                    <p class="resumeDateLoc">Aug 23 - Jun 26</p>
-                    <p class="resumeDateLoc">Singapore</p>
-                </div>
-            </div>
-            <!-- ku -->
-            <div class="row resumeSubsection">
-                <div class="col-md-1">
-                    <img class="resumeIcon" src="images/education/logo_ku.png" />
-                </div>
-                <div class="col-md-9">
-                    <p class="resumeName">Korea University</p>
-                    <p class="resumeDesc">International Winter Campus</p>
-                    <p>Participated in Korea University's Winter Campus academic and cultural immersion programme.
-                        Gained a strong foundation in core accounting principles and applied them to real-world
-                        business scenarios, demonstrating the ability to classify transactions and determine appropriate
-                        accounting treatments.</p>
-                    <br>
-                    <p class="resumeSubheader">Relevant Coursework</p>
-                    <ul class="resumeList">
-                        <li>Principles of Financial Accounting</li>
-                    </ul>
-                </div>
-                <div class="col-md-2">
-                    <p class="resumeDateLoc">Dec 24 - Jan 25</p>
-                    <p class="resumeDateLoc">South Korea</p>
-                </div>
-            </div>
-            <!-- PSL -->
-            <div class="row resumeSubsection">
-                <div class="col-md-1">
-                    <img class="resumeIcon" src="images/education/logo_psl.png" />
-                </div>
-                <div class="col-md-9">
-                    <p class="resumeName">PSL University (Paris)</p>
-                    <p class="resumeDesc">Venture Creation (Entrepreneurship &amp; Business)</p>
-                    <p>Participated in an intensive venture creation program focused on starting a business and
-                        entrepreneurship.
-                        Co-created an <b>AI wardrobe styling app</b> and collaborated with a diverse team to validate
-                        the business model.</p>
-                    <ul class="resumeList">
-                        <li><b>Best Venture Team Award</b>: Awarded for the most feasible business idea and strong
-                            execution strategy.</li>
-                    </ul>
-                </div>
-                <div class="col-md-2">
-                    <p class="resumeDateLoc">Jul 24 - Dec 24</p>
-                    <p class="resumeDateLoc">Paris, France</p>
-                </div>
-            </div>
-            <!-- TP -->
-            <div class="row resumeSubsection">
-                <div class="col-md-1">
-                    <img class="resumeIcon" src="images/education/tplogo.jpg" />
-                </div>
-                <div class="col-md-9">
-                    <p class="resumeName">Temasek Polytechnic</p>
-                    <p class="resumeDesc">School of Business</p>
-                    <p class="resumeDesc">Accountancy &amp; Finance (Finance specialisation)</p>
-                    <ul class="resumeList">
-                        <li>Accountancy &amp; Finance Interest Group Vice-President</li>
-                        <li>School of Business Ambassadors EXCO</li>
-                        <li>Cumulative GPA:<b> Diploma with Merit</b></li>
-                        <li>Status:<b> Graduated</b></li>
-                    </ul>
-                    <br>
-                    <p class="resumeSubheader">Relevant Coursework</p>
-                    <ul class="resumeList">
-                        <li>Security Analysis &amp; Portfolio Management</li>
-                        <li>Risk Management</li>
-                        <li>International/Business Finance</li>
-                        <li>Fundamentals of Taxation</li>
-                        <li>Financial Technology</li>
-                        <li>Information systems &amp; Financial Analysis</li>
-                        <li>Business Law</li>
-                        <li>Business Statistics</li>
-                        <li>Cost &amp; Management Accounting I &amp; II</li>
-                    </ul>
-
-                    <div>
-                        <span class="resumeSkill">Accounting</span>
-                        <span class="resumeSkill">Tax</span>
-                        <span class="resumeSkill">Financial analysis</span>
-                        <span class="resumeSkill">Portfolio Management</span>
-                        <span class="resumeSkill">FinTech</span>
-                    </div>
-                </div>
-                <div class="col-md-2">
-                    <p class="resumeDateLoc">Apr 18 - May 21</p>
-                    <p class="resumeDateLoc">Singapore</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- TECHNICAL EXPERTISE -->
-        <h3 class="sectionTagline">Technical Expertise</h3>
-        <div class="container">
-            <div class="row resumeSubsection">
-                <div class="col-md-12">
-                    <div class="expertiseGrid">
-                        <div class="expertiseCategory">
-                            <h4 class="expertiseTitle">
-                                <span class="fas fa-chart-line" aria-hidden="true"></span> Quantitative Finance
-                            </h4>
-                            <ul class="expertiseList">
-                                <li>Stochastic Calculus &amp; Ito's Lemma</li>
-                                <li>Options Pricing (Black-Scholes, Binomial Models)</li>
-                                <li>Fixed Income Analytics (Yield Curves, Duration, Convexity)</li>
-                                <li>Risk Management (VaR, CVaR, Greeks)</li>
-                                <li>Algorithmic Trading &amp; Market Microstructure</li>
-                                <li>Time Series Analysis (ARIMA, GARCH)</li>
-                            </ul>
-                        </div>
-
-                        <div class="expertiseCategory">
-                            <h4 class="expertiseTitle">
-                                <span class="fas fa-robot" aria-hidden="true"></span> Machine Learning &amp; AI
-                            </h4>
-                            <ul class="expertiseList">
-                                <li>Deep Reinforcement Learning (DQN, PPO, A3C)</li>
-                                <li>Natural Language Processing (RAG, LLMs, Zero-shot)</li>
-                                <li>Supervised Learning (Regression, Classification, Ensemble)</li>
-                                <li>Unsupervised Learning (Clustering, HDBSCAN, UMAP)</li>
-                                <li>Neural Networks (TensorFlow, PyTorch)</li>
-                                <li>Model Optimization &amp; Hyperparameter Tuning</li>
-                            </ul>
-                        </div>
-
-                        <div class="expertiseCategory">
-                            <h4 class="expertiseTitle">
-                                <span class="fas fa-database" aria-hidden="true"></span> Data Engineering
-                            </h4>
-                            <ul class="expertiseList">
-                                <li>Big Data Processing (Apache Spark, PySpark)</li>
-                                <li>ETL Pipelines &amp; Data Warehousing</li>
-                                <li>SQL Optimization &amp; Database Design</li>
-                                <li>API Development (REST, FastAPI)</li>
-                                <li>Async Programming (asyncio, concurrent.futures)</li>
-                                <li>Vector Databases (FAISS, Pinecone)</li>
-                            </ul>
-                        </div>
-
-                        <div class="expertiseCategory">
-                            <h4 class="expertiseTitle">
-                                <span class="fas fa-code" aria-hidden="true"></span> Software Engineering
-                            </h4>
-                            <ul class="expertiseList">
-                                <li>Python (NumPy, pandas, scikit-learn, Streamlit)</li>
-                                <li>R (ggplot2, dplyr, quantmod)</li>
-                                <li>Java (OOP, Data Structures, Algorithms)</li>
-                                <li>JavaScript (React, Node.js, DOM manipulation)</li>
-                                <li>AWS, Figma, Microsoft Excel, Word, and PowerPoint</li>
-                                <li>Version Control (Git, GitHub)</li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="resumeMetaStrip" aria-label="Languages, activities, and interests">
-                        <span>Languages: English native, Mandarin intermediate, French basic</span>
-                        <span>Competitions: Deloitte, WireCard FinTech, YouCard, Sustainability Exchange</span>
-                        <span>Interests: running, squash, basketball, cooking</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-            </div>
-        </details>
-
-        <details id="reading" class="resumeDetails container">
-            <summary>Reading &amp; Research Diet</summary>
-            <div class="resumeDetailsInner">
-            <div class="readingIntro">
-                <p>
-                    I read across markets, geopolitics, behavioral science, AI systems, and history to sharpen how I
-                    think about incentives, risk, institutional change, and decision-making under uncertainty.
-                </p>
-                <div class="readingSignals" aria-label="Reading themes">
-                    <span class="readingSignal">Systems Thinking</span>
-                    <span class="readingSignal">Macro Risk</span>
-                    <span class="readingSignal">Behavioral Finance</span>
-                    <span class="readingSignal">AI Research</span>
-                    <span class="readingSignal">Institutional Change</span>
-                </div>
-            </div>
-
-            <div class="bookCarousel" data-book-carousel aria-label="Selected books carousel">
-                <div class="bookCarouselHeader">
-                    <div>
-                        <h3>Bookshelf</h3>
-                    </div>
-                    <div class="bookCarouselControls" aria-label="Book carousel controls">
-                        <button class="bookNav bookNavPrev" type="button" aria-label="Previous book">
-                            <i class="fas fa-chevron-left"></i>
-                        </button>
-                        <button class="bookNav bookNavNext" type="button" aria-label="Next book">
-                            <i class="fas fa-chevron-right"></i>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="bookCarouselShell">
-                    <div class="bookStage" aria-live="polite">
-                        <div class="bookCoverFrame">
-                            <div class="bookCoverFallback" aria-hidden="true">
-                                <span class="fallbackTitle">On China</span>
-                                <span class="fallbackAuthor">Henry Kissinger</span>
-                            </div>
-                            <img id="bookCoverImage" class="bookCoverImage"
-                                src="https://covers.openlibrary.org/b/isbn/9780143121312-L.jpg"
-                                alt="Book cover: On China by Henry Kissinger" loading="lazy"
-                                referrerpolicy="no-referrer">
-                        </div>
-                        <div class="bookCopy">
-                            <h3 id="bookTitle">On China</h3>
-                            <span id="bookTheme" class="bookTheme">Geopolitics &amp; Institutions</span>
-                            <p id="bookAuthor" class="bookAuthor">Henry Kissinger</p>
-                            <p id="bookTakeaway">
-                                A long-view study of statecraft, strategic patience, negotiation posture, and how
-                                historical memory shapes institutional decision-making.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bookThumbs" aria-label="Select a book">
-                    <button class="bookThumb active" type="button" aria-current="true"
-                        data-title="On China" data-author="Henry Kissinger"
-                        data-theme="Geopolitics &amp; Institutions"
-                        data-cover="https://covers.openlibrary.org/b/isbn/9780143121312-L.jpg"
-                        data-takeaway="A long-view study of statecraft, strategic patience, negotiation posture, and how historical memory shapes institutional decision-making."
-                        aria-label="Show On China by Henry Kissinger">
-                        <img src="https://covers.openlibrary.org/b/isbn/9780143121312-M.jpg"
-                            alt="On China cover" loading="lazy" referrerpolicy="no-referrer">
-                        <span>On China</span>
-                    </button>
-                    <button class="bookThumb" type="button"
-                        data-title="The Changing World Order" data-author="Ray Dalio"
-                        data-theme="Macro Risk &amp; Power Cycles"
-                        data-cover="https://covers.openlibrary.org/b/isbn/9781982160272-L.jpg"
-                        data-takeaway="Useful framing for debt cycles, reserve currencies, institutional strength, and how markets react when geopolitical power shifts."
-                        aria-label="Show The Changing World Order by Ray Dalio">
-                        <img src="https://covers.openlibrary.org/b/isbn/9781982160272-M.jpg"
-                            alt="The Changing World Order cover" loading="lazy" referrerpolicy="no-referrer">
-                        <span>Changing World Order</span>
-                    </button>
-                    <button class="bookThumb" type="button"
-                        data-title="Principles" data-author="Ray Dalio" data-theme="Systems Thinking"
-                        data-cover="https://covers.openlibrary.org/b/isbn/9781501124020-L.jpg"
-                        data-takeaway="A structured approach to decision-making, feedback loops, operating principles, and making judgment more explicit under uncertainty."
-                        aria-label="Show Principles by Ray Dalio">
-                        <img src="https://covers.openlibrary.org/b/isbn/9781501124020-M.jpg"
-                            alt="Principles cover" loading="lazy" referrerpolicy="no-referrer">
-                        <span>Principles</span>
-                    </button>
-                    <button class="bookThumb" type="button"
-                        data-title="The Intelligent Investor" data-author="Benjamin Graham"
-                        data-theme="Value Investing &amp; Risk Discipline"
-                        data-cover="https://covers.openlibrary.org/b/isbn/9780060555665-L.jpg"
-                        data-takeaway="The classic case for margin of safety, temperament, valuation discipline, and separating investment judgment from market mood."
-                        aria-label="Show The Intelligent Investor by Benjamin Graham">
-                        <img src="https://covers.openlibrary.org/b/isbn/9780060555665-M.jpg"
-                            alt="The Intelligent Investor cover" loading="lazy" referrerpolicy="no-referrer">
-                        <span>Intelligent Investor</span>
-                    </button>
-                    <button class="bookThumb" type="button"
-                        data-title="A Random Walk Down Wall Street" data-author="Burton G. Malkiel"
-                        data-theme="Markets &amp; Portfolio Theory"
-                        data-cover="https://covers.openlibrary.org/b/isbn/9780393358384-L.jpg"
-                        data-takeaway="A grounding text on market efficiency, asset allocation, diversification, and why process quality matters more than prediction confidence."
-                        aria-label="Show A Random Walk Down Wall Street by Burton G. Malkiel">
-                        <img src="https://covers.openlibrary.org/b/isbn/9780393358384-M.jpg"
-                            alt="A Random Walk Down Wall Street cover" loading="lazy"
-                            referrerpolicy="no-referrer">
-                        <span>Random Walk</span>
-                    </button>
-                    <button class="bookThumb" type="button"
-                        data-title="One Up On Wall Street" data-author="Peter Lynch"
-                        data-theme="Equity Research &amp; Common-Sense Investing"
-                        data-cover="https://covers.openlibrary.org/b/isbn/9780743200400-L.jpg"
-                        data-takeaway="A practical reminder to connect company analysis with observable products, incentives, customer behavior, and simple business reality."
-                        aria-label="Show One Up On Wall Street by Peter Lynch">
-                        <img src="https://covers.openlibrary.org/b/isbn/9780743200400-M.jpg"
-                            alt="One Up On Wall Street cover" loading="lazy" referrerpolicy="no-referrer">
-                        <span>One Up</span>
-                    </button>
-                    <button class="bookThumb" type="button"
-                        data-title="Irrational Exuberance" data-author="Robert J. Shiller"
-                        data-theme="Behavioral Finance"
-                        data-cover="https://covers.openlibrary.org/b/isbn/9780691173122-L.jpg"
-                        data-takeaway="A useful lens for speculative feedback loops, narrative economics, valuation anxiety, and the psychology embedded in asset prices."
-                        aria-label="Show Irrational Exuberance by Robert J. Shiller">
-                        <img src="https://covers.openlibrary.org/b/isbn/9780691173122-M.jpg"
-                            alt="Irrational Exuberance cover" loading="lazy" referrerpolicy="no-referrer">
-                        <span>Irrational Exuberance</span>
-                    </button>
-                    <button class="bookThumb" type="button"
-                        data-title="Thinking, Fast and Slow" data-author="Daniel Kahneman"
-                        data-theme="Decision-Making &amp; Bias"
-                        data-cover="https://covers.openlibrary.org/b/isbn/9780374533557-L.jpg"
-                        data-takeaway="A core mental model for cognitive bias, overconfidence, base rates, and why analytical systems need friction before conclusions."
-                        aria-label="Show Thinking, Fast and Slow by Daniel Kahneman">
-                        <img src="https://covers.openlibrary.org/b/isbn/9780374533557-M.jpg"
-                            alt="Thinking, Fast and Slow cover" loading="lazy" referrerpolicy="no-referrer">
-                        <span>Thinking Fast and Slow</span>
-                    </button>
-                    <button class="bookThumb" type="button"
-                        data-title="Outliers" data-author="Malcolm Gladwell"
-                        data-theme="Talent, Context &amp; Opportunity"
-                        data-cover="https://covers.openlibrary.org/b/isbn/9780316017930-L.jpg"
-                        data-takeaway="A reminder that performance is often a product of timing, context, compounding practice, and hidden structural advantages."
-                        aria-label="Show Outliers by Malcolm Gladwell">
-                        <img src="https://covers.openlibrary.org/b/isbn/9780316017930-M.jpg"
-                            alt="Outliers cover" loading="lazy" referrerpolicy="no-referrer">
-                        <span>Outliers</span>
-                    </button>
-                    <button class="bookThumb" type="button"
-                        data-title="David and Goliath" data-author="Malcolm Gladwell"
-                        data-theme="Asymmetry &amp; Non-Obvious Advantage"
-                        data-cover="https://covers.openlibrary.org/b/isbn/9780316204361-L.jpg"
-                        data-takeaway="Useful for thinking about constraints as design inputs, asymmetric competition, and when apparent weakness changes the rules of engagement."
-                        aria-label="Show David and Goliath by Malcolm Gladwell">
-                        <img src="https://covers.openlibrary.org/b/isbn/9780316204361-M.jpg"
-                            alt="David and Goliath cover" loading="lazy" referrerpolicy="no-referrer">
-                        <span>David and Goliath</span>
-                    </button>
-                    <button class="bookThumb" type="button"
-                        data-title="1984" data-author="George Orwell"
-                        data-theme="Power, Language &amp; Institutions"
-                        data-cover="https://covers.openlibrary.org/b/isbn/9780451524935-L.jpg"
-                        data-takeaway="A compact warning about institutional power, information control, language, and why systems should be designed with accountability."
-                        aria-label="Show 1984 by George Orwell">
-                        <img src="https://covers.openlibrary.org/b/isbn/9780451524935-M.jpg" alt="1984 cover"
-                            loading="lazy" referrerpolicy="no-referrer">
-                        <span>1984</span>
-                    </button>
-                    <button class="bookThumb" type="button"
-                        data-title="In Order to Live" data-author="Yeonmi Park"
-                        data-theme="Resilience &amp; Political Memory"
-                        data-cover="https://covers.openlibrary.org/b/isbn/9780143109747-L.jpg"
-                        data-takeaway="A human-centered perspective on freedom, resilience, institutional failure, and the lived consequences of political systems."
-                        aria-label="Show In Order to Live by Yeonmi Park">
-                        <img src="https://covers.openlibrary.org/b/isbn/9780143109747-M.jpg"
-                            alt="In Order to Live cover" loading="lazy" referrerpolicy="no-referrer">
-                        <span>In Order to Live</span>
-                    </button>
-                    <button class="bookThumb" type="button"
-                        data-title="1000 Years of Joys and Sorrows" data-author="Ai Weiwei"
-                        data-theme="Art, Memory &amp; Dissent"
-                        data-cover="https://covers.openlibrary.org/b/isbn/9780553419467-L.jpg"
-                        data-takeaway="A reflective memoir on art, identity, civic pressure, and the endurance of creative work inside constrained systems."
-                        aria-label="Show 1000 Years of Joys and Sorrows by Ai Weiwei">
-                        <img src="https://covers.openlibrary.org/b/isbn/9780553419467-M.jpg"
-                            alt="1000 Years of Joys and Sorrows cover" loading="lazy"
-                            referrerpolicy="no-referrer">
-                        <span>1000 Years</span>
-                    </button>
-                    <button class="bookThumb" type="button"
-                        data-title="The Art of War" data-author="Sun Tzu"
-                        data-theme="Strategy &amp; Competitive Positioning"
-                        data-cover="https://covers.openlibrary.org/b/isbn/9781599869773-L.jpg"
-                        data-takeaway="A concise strategic reference for positioning, information asymmetry, patience, and choosing when not to fight."
-                        aria-label="Show The Art of War by Sun Tzu">
-                        <img src="https://covers.openlibrary.org/b/isbn/9781599869773-M.jpg"
-                            alt="The Art of War cover" loading="lazy" referrerpolicy="no-referrer">
-                        <span>Art of War</span>
-                    </button>
-                </div>
-            </div>
-
-        
-            </div>
-        </details>
-
-        <details id="certifications" class="resumeDetails container">
-            <summary>Certifications &amp; Credentials</summary>
-            <div class="resumeDetailsInner">
-            <div class="row">
-                <!-- Certification 1 -->
-                <div class="col-md-6 col-lg-4">
-                    <div class="certCard">
-                        <div class="certIcon">
-                            <i class="fas fa-certificate"></i>
-                        </div>
-                        <div class="certContent">
-                            <h3 class="certTitle">CFA Foundations</h3>
-                            <p class="certIssuer">CFA Institute</p>
-                            <p class="certDate">Finance credential and training</p>
-                            <div class="certTopics">
-                                <span class="certTopic">Quantitative Methods</span>
-                                <span class="certTopic">Fixed Income</span>
-                                <span class="certTopic">Derivatives</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Certification 2 -->
-                <div class="col-md-6 col-lg-4">
-                    <div class="certCard">
-                        <div class="certIcon">
-                            <i class="fas fa-award"></i>
-                        </div>
-                        <div class="certContent">
-                            <h3 class="certTitle">University Engineering Scholarship</h3>
-                            <p class="certIssuer">National University of Singapore</p>
-                            <p class="certDate">Aug 2023</p>
-                            <div class="certTopics">
-                                <span class="certTopic">Merit-Based</span>
-                                <span class="certTopic">Leadership</span>
-                                <span class="certTopic">Academic Excellence</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Certification 3 -->
-                <div class="col-md-6 col-lg-4">
-                    <div class="certCard">
-                        <div class="certIcon">
-                            <i class="fas fa-leaf"></i>
-                        </div>
-                        <div class="certContent">
-                            <h3 class="certTitle">Sustainability Exchange Champion</h3>
-                            <p class="certIssuer">National University of Singapore</p>
-                            <p class="certDate">Recognized exchange and sustainability initiative</p>
-                            <div class="certTopics">
-                                <span class="certTopic">Sustainability</span>
-                                <span class="certTopic">Entrepreneurship</span>
-                                <span class="certTopic">Leadership</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        
-            </div>
-        </details>
-
+    <section id="writing">
+      <div class="w">
+        <h2>Writing on agents and evidence</h2>
+        <ul class="wr">
+          <li><a href="research/where-autonomy-stops.html">Where autonomy stops</a></li>
+          <li><a href="research/how-to-prove-an-agent-works.html">How to prove an agent works</a></li>
+          <li><a href="research/how-agent-loops-work.html">How agent loops work</a></li>
+          <li><a href="research/when-agents-need-search.html">When agents need search</a></li>
+          <li><a href="research/when-an-ml-model-is-ready.html">When an ML model is ready for production</a></li>
+        </ul>
+        <div class="links"><a class="btn alt" href="research/">All 14 articles</a><button type="button" class="btn alt" data-find-ask-trigger data-find-ask-mode="find" aria-expanded="false">Search the site</button><button type="button" class="btn alt" data-find-ask-trigger data-find-ask-mode="ask" aria-expanded="false">Ask about my work</button></div>
+      </div>
     </section>
-
-    <!-- TESTIMONIALS -->
-    <section id="testimonials" class="testimonialsSection section" aria-label="Testimonials section">
-        <div class="container">
-            <h2 class="sectionTitle">Testimonials</h2>
-            <div class="row justify-content-center">
-                <div class="col-md-6 col-lg-4">
-                    <div class="testimonialCard">
-                        <div class="testimonialQuote">
-                            <i class="fas fa-quote-left"></i>
-                            <p>"Tony demonstrated a deep understanding of quantitative finance topics including bonds,
-                                mean-variance analysis, forwards, futures, and options, and connected classroom theory
-                                with practical quantitative development."</p>
-                        </div>
-                        <div class="testimonialAuthor">
-                            <img src="images/education/logo_nus.png" alt="NUS"
-                                class="testimonialLogo">
-                            <div class="testimonialInfo">
-                                <p class="testimonialName">Quantitative Finance Lecturer</p>
-                                <p class="testimonialRole">Academic Testimonial</p>
-                                <p class="testimonialCompany">National University of Singapore</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="testimonialCard">
-                        <div class="testimonialQuote">
-                            <i class="fas fa-quote-left"></i>
-                            <p>"Tony contributed meaningfully from requirements gathering and design through prototype
-                                development, bringing a thoughtful, structured approach to a complex real-world
-                                analytical problem."</p>
-                        </div>
-                        <div class="testimonialAuthor">
-                            <img src="images/education/logo_nus.png" alt="Academic capstone" class="testimonialLogo">
-                            <div class="testimonialInfo">
-                                <p class="testimonialName">Healthcare Analytics Supervisor</p>
-                                <p class="testimonialRole">Capstone Testimonial</p>
-                                <p class="testimonialCompany">Clinical Research Collaboration</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-6 col-lg-4">
-                    <div class="testimonialCard">
-                        <div class="testimonialQuote">
-                            <i class="fas fa-quote-left"></i>
-                            <p>"Tony laid the groundwork for an AI chatbot project by building a foundational RAG
-                                pipeline and an automated data-collection workflow, delivering practical and reliable
-                                contributions to AI development."</p>
-                        </div>
-                        <div class="testimonialAuthor">
-                            <img src="images/experience/skezi_logo.jpg" alt="AI internship" class="testimonialLogo">
-                            <div class="testimonialInfo">
-                                <p class="testimonialName">AI Internship Supervisor</p>
-                                <p class="testimonialRole">Recommendation Letter</p>
-                                <p class="testimonialCompany">Paris AI Startup</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- TECHNICAL WRITING -->
-    <section id="writing" class="writingSection section" aria-label="Technical writing section">
-        <div class="container">
-            <h2 class="sectionTitle">Technical Writing &amp; Research</h2>
-            <p class="sectionIntro">
-                Public-safe technical notes, case studies, and research-style papers written for recruiters, senior data
-                scientists, and AI engineers.
-            </p>
-            <p class="sectionIntro"><a href="research/">Explore the AI Engineering Research guides and curated reading</a></p>
-            <div class="row justify-content-center writingArticleGrid">
-                <div class="col-md-6 col-lg-4">
-                    <article class="writingCard">
-                        <a class="writingThumb" href="reports/agentic-healthcare-analytics.html" aria-label="Open healthcare analytics case study">
-                            <img src="images/portfolio/healthcare_agentic.png" alt="Agentic healthcare analytics workflow preview" loading="lazy">
-                        </a>
-                        <h3 class="writingTitle">
-                            <a href="reports/agentic-healthcare-analytics.html">
-                                How I Designed an Agentic Healthcare Analytics Workflow
-                            </a>
-                        </h3>
-                        <p class="writingMeta">
-                            <span class="writingPlatform">Project Case Study</span>
-                            <span class="writingDate">2026</span>
-                            <span class="writingReadTime">AI Architecture</span>
-                        </p>
-                        <p class="writingExcerpt">
-                            Agent routing, schema grounding, SQL traceability, human review gates, data boundaries,
-                            evaluation assumptions, and deployment risks.
-                        </p>
-                        <div class="writingTags">
-                            <span class="writingTag">Agentic AI</span>
-                            <span class="writingTag">SQL</span>
-                            <span class="writingTag">Guardrails</span>
-                        </div>
-                        <a href="reports/agentic-healthcare-analytics.html" class="writingLink">
-                            Read Case Study <i class="fas fa-arrow-right"></i>
-                        </a>
-                    </article>
-                </div>
-
-                <div class="col-md-6 col-lg-4">
-                    <article class="writingCard">
-                        <a class="writingThumb" href="reports/judicial-analytics-legal-nlp.html" aria-label="Open legal NLP evaluation paper">
-                            <img src="images/portfolio/judicial_analytics.png" alt="Legal NLP evaluation pipeline preview" loading="lazy">
-                        </a>
-                        <h3 class="writingTitle">
-                            <a href="reports/judicial-analytics-legal-nlp.html">
-                                Leakage-Aware Evaluation in Legal NLP
-                            </a>
-                        </h3>
-                        <p class="writingMeta">
-                            <span class="writingPlatform">Research-Style Paper</span>
-                            <span class="writingDate">2026</span>
-                            <span class="writingReadTime">Evaluation Design</span>
-                        </p>
-                        <p class="writingExcerpt">
-                            Temporal splits, label leakage risks, Legal-BERT baselines, structured extraction checks,
-                            case-level assumptions, and limits.
-                        </p>
-                        <div class="writingTags">
-                            <span class="writingTag">Legal NLP</span>
-                            <span class="writingTag">Evaluation</span>
-                            <span class="writingTag">Leakage Control</span>
-                        </div>
-                        <a href="reports/judicial-analytics-legal-nlp.html" class="writingLink">
-                            Read Paper <i class="fas fa-arrow-right"></i>
-                        </a>
-                    </article>
-                </div>
-
-                <div class="col-md-6 col-lg-4">
-                    <article class="writingCard">
-                        <a class="writingThumb" href="reports/faiss-caching-llm-cost-latency.html" aria-label="Open FAISS caching technical note">
-                            <img src="images/portfolio/self_rl_pipeline.png" alt="FAISS caching and RAG extraction preview" loading="lazy">
-                        </a>
-                        <h3 class="writingTitle">
-                            <a href="reports/faiss-caching-llm-cost-latency.html">
-                                Using FAISS Caching to Reduce LLM Cost and Latency
-                            </a>
-                        </h3>
-                        <p class="writingMeta">
-                            <span class="writingPlatform">Technical Note</span>
-                            <span class="writingDate">2026</span>
-                            <span class="writingReadTime">Retrieval Systems</span>
-                        </p>
-                        <p class="writingExcerpt">
-                            Semantic cache design, cache hit thresholds, stale-answer risks, observability, fallback
-                            behavior, and production measurements.
-                        </p>
-                        <div class="writingTags">
-                            <span class="writingTag">FAISS</span>
-                            <span class="writingTag">RAG</span>
-                            <span class="writingTag">LLM Cost</span>
-                        </div>
-                        <a href="reports/faiss-caching-llm-cost-latency.html" class="writingLink">
-                            Read Note <i class="fas fa-arrow-right"></i>
-                        </a>
-                    </article>
-                </div>
-
-                <div class="col-md-6 col-lg-4">
-                    <article class="writingCard">
-                        <a class="writingThumb" href="reports/human-in-the-loop-ai-sensitive-data.html" aria-label="Open human-in-the-loop AI note">
-                            <img src="images/reports/healthcare_hitl_workflow_light.svg" alt="Human-in-the-loop AI review workflow preview" loading="lazy">
-                        </a>
-                        <h3 class="writingTitle">
-                            <a href="reports/human-in-the-loop-ai-sensitive-data.html">
-                                Designing Human-in-the-Loop AI Systems for Sensitive Data
-                            </a>
-                        </h3>
-                        <p class="writingMeta">
-                            <span class="writingPlatform">Technical Note</span>
-                            <span class="writingDate">2026</span>
-                            <span class="writingReadTime">Responsible AI</span>
-                        </p>
-                        <p class="writingExcerpt">
-                            Review queues, confidence thresholds, audit trails, privacy controls, escalation paths,
-                            and failure handling for sensitive workflows.
-                        </p>
-                        <div class="writingTags">
-                            <span class="writingTag">HITL</span>
-                            <span class="writingTag">Privacy</span>
-                            <span class="writingTag">Auditability</span>
-                        </div>
-                        <a href="reports/human-in-the-loop-ai-sensitive-data.html" class="writingLink">
-                            Read Note <i class="fas fa-arrow-right"></i>
-                        </a>
-                    </article>
-                </div>
-
-                <div class="col-md-6 col-lg-4">
-                    <article class="writingCard">
-                        <a class="writingThumb" href="reports/yield-curve-quant-engineering-notes.html" aria-label="Open yield curve quant engineering paper">
-                            <img src="images/portfolio/yield_curve.png" alt="Yield curve modelling preview" loading="lazy">
-                        </a>
-                        <h3 class="writingTitle">
-                            <a href="reports/yield-curve-quant-engineering-notes.html">
-                                From Yield Curves to Trading Tooling: Quant Engineering Notes
-                            </a>
-                        </h3>
-                        <p class="writingMeta">
-                            <span class="writingPlatform">Research-Style Paper</span>
-                            <span class="writingDate">2026</span>
-                            <span class="writingReadTime">Quant Engineering</span>
-                        </p>
-                        <p class="writingExcerpt">
-                            Yield curve assumptions, pricing modules, risk metrics, scenario analysis, backtesting
-                            boundaries, and trading-tool deployment notes.
-                        </p>
-                        <div class="writingTags">
-                            <span class="writingTag">Fixed Income</span>
-                            <span class="writingTag">Risk</span>
-                            <span class="writingTag">Trading Tools</span>
-                        </div>
-                        <a href="reports/yield-curve-quant-engineering-notes.html" class="writingLink">
-                            Read Paper <i class="fas fa-arrow-right"></i>
-                        </a>
-                    </article>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- CONTACT -->
-    <section id="contact" class="contactSection section" aria-label="Contact section">
-        <div class="container">
-            <div class="contactPanel">
-                <div class="contactCopy">
-                    <h2 class="sectionTitle">Get in touch</h2>
-                    <p>Open to AI engineering, data science, and quant tooling conversations where the work needs to be explainable, measurable, and responsibly shipped.</p>
-                </div>
-                <div class="contactActions" aria-label="Contact actions">
-                    <a href="mailto:tonykooyelong@u.nus.edu" class="contactLink" aria-label="Send me an email">
-                        <i class="fas fa-envelope" aria-hidden="true"></i>
-                        <span>Email</span>
-                    </a>
-                    <a href="https://github.com/LMDlifers" class="contactLink" target="_blank" rel="noopener noreferrer"
-                        aria-label="Visit my Github profile">
-                        <i class="fab fa-github" aria-hidden="true"></i>
-                        <span>GitHub</span>
-                    </a>
-                    <a href="./files/Resume_TonyKooYeLong.pdf" class="contactLink" target="_blank" rel="noopener">
-                        <i class="fas fa-file-download" aria-hidden="true"></i>
-                        <span>Resume</span>
-                    </a>
-                    <a href="colophon.html" class="contactLink">
-                        <i class="fas fa-book" aria-hidden="true"></i>
-                        <span>Colophon</span>
-                    </a>
-                </div>
-                <p class="copyright">&copy; 2026 Tony Koo. All rights reserved.</p>
-            </div>
-        </div>
-    </section>
-
-    <script src="https://code.jquery.com/jquery-3.4.1.min.js"
-        integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script>
-    <script src="js/typed.min.js"></script>
-    <script src="js/all.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"
-        integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"
-        crossorigin="anonymous"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js"
-        integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM"
-        crossorigin="anonymous"></script>
-    <script src="js/script.js"></script>
-    <script type="module" src="js/portfolio-field.mjs"></script>
-    <script type="module" src="js/guide-widget.mjs"></script>
-<script src="js/motion.js" defer></script></body>
-
+  </main>
+  <footer class="end inv" id="contact">
+    <div class="w">
+      <h2>Want to check something?</h2>
+      <p>Ask me how any of this was built or measured.</p>
+      <a class="btn" href="mailto:tonykooyelong@gmail.com">Email me</a>
+      <ul class="links">
+        <li><a class="go" href="https://github.com/LMDlifers">GitHub</a></li>
+        <li><a class="go" href="files/Resume_TonyKooYeLong.pdf">Résumé</a></li>
+        <li><a class="go" href="field.html">Visit the pixel field</a></li>
+        <li><a class="go" href="log.html">Lab log</a></li>
+        <li><a href="colophon.html" class="go">Colophon</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="module" src="js/agent-demo.mjs" onerror="document.documentElement.classList.remove('story')"></script>
+  <script type="module" src="js/guide-widget.mjs"></script>
+  <script src="js/theme-toggle.js" defer></script>
+  <script src="js/motion.js" defer></script>
+</body>
 </html>

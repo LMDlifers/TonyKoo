@@ -12,7 +12,7 @@
   <rect class="bg" width="1280" height="760"/>
   <rect class="panel" x="34" y="32" width="1212" height="696" rx="18"/>
   <text class="title" x="64" y="78">Agentic Healthcare Analytics Pipeline</text>
-  <text class="small" x="64" y="105">Portfolio recreation of the capstone pipeline: decomposed agents, grounded vocabulary, auditable SQL, and human review gates.</text>
+  <text class="small" x="64" y="105">Portfolio recreation of the project pipeline: decomposed agents, grounded vocabulary, auditable SQL, and human review gates.</text>
 
   <rect class="lane" x="64" y="136" width="1152" height="118" rx="12"/>
   <text class="tag" x="86" y="166">1. Intake and grounding</text>

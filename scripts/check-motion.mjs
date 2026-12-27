@@ -62,7 +62,6 @@ const open = async (path, { motion = true, width = 1440, height = 900, touch = f
     }).observe(document, { childList: true, subtree: true });
     // Entrances finish before the load event, so record them as the page first renders.
     addEventListener("DOMContentLoaded", () => requestAnimationFrame(() => {
-      window.__caret = document.querySelector(".claimCaret")?.getAnimations().map((a) => a.effect.getTiming().iterations) ?? [];
       window.__entrance = document.getAnimations().filter((a) => a.animationName === "rise").map((a) => {
         const t = a.effect.getTiming();
         return { el: a.effect.target, duration: t.duration, delay: t.delay, props: [...new Set(a.effect.getKeyframes().flatMap((k) => Object.keys(k)).filter((k) => !["offset", "easing", "composite", "computedOffset"].includes(k)))].sort().join(",") };
@@ -79,28 +78,32 @@ const anims = (page, selector) => page.evaluate((sel) => document.getAnimations(
   return { name: a.animationName ?? a.transitionProperty ?? "", duration: t.duration, delay: t.delay, easing: t.easing, iterations: t.iterations, pseudo: a.effect.pseudoElement ?? "", timeline: a.timeline?.constructor?.name ?? "" };
 }), selector);
 const settle = (page) => page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect.getTiming().iterations !== Infinity && a.timeline?.constructor?.name === "DocumentTimeline").map((a) => a.finished.catch(() => {}))));
+// The homepage's opening content, which must never be left faded or shifted. With motion the demo
+// comes later, as the visitor scrolls (scripts/check-home.mjs); without it the demo shows at once.
+const OPENING = ["h1", ".hero .sub"];
+const HERO = [...OPENING, ".demo", "#gate"];
 const near = (a, b, tol = 0.03) => Math.abs(a - b) <= tol;
 
 try {
   // ---- Reduced motion: nothing runs but the progress bar, and everything is in place.
-  for (const path of ["", REPORT, ESSAY]) {
+  for (const path of ["", "about.html", "field.html", REPORT, ESSAY]) {
     const page = await open(path, { motion: false });
     await page.waitForTimeout(300);
     const running = await page.evaluate(() => document.getAnimations().map((a) => `${a.animationName ?? a.transitionProperty}@${a.effect?.target?.tagName}.${a.effect?.target?.className}${a.effect?.pseudoElement ?? ""}`).filter((n) => !n.startsWith("read-progress")));
     assert.deepEqual(running, [], `/${path}: only the progress bar animates under reduced motion`);
     await page.evaluate(() => scrollTo(0, 200));
     await page.waitForTimeout(100);
-    const still = await page.evaluate(() => ({
+    const still = await page.evaluate((hero) => ({
       wm: [...document.querySelectorAll(".wmRest")].map((el) => Math.round(el.getBoundingClientRect().width)),
-      hidden: [".title-word", ".title-line", ".proofItem", "main h1", ".findAskLauncher"].flatMap((s) => [...document.querySelectorAll(s)]).filter((el) => getComputedStyle(el).opacity !== "1").length,
-    }));
-    assert.ok(still.wm.length >= 2 && still.wm.every((w) => w > 10), `/${path}: the wordmark stays whole under reduced motion (${still.wm})`);
+      hidden: [...hero, "main h1", ".findAskLauncher"].flatMap((s) => [...document.querySelectorAll(s)]).filter((el) => getComputedStyle(el).opacity !== "1").length,
+    }), HERO);
+    if (path.includes("/")) assert.ok(still.wm.length >= 2 && still.wm.every((w) => w > 10), `/${path}: the wordmark stays whole under reduced motion (${still.wm})`);
     assert.equal(still.hidden, 0, `/${path}: nothing is left faded under reduced motion`);
     await page.context().close();
   }
   {
     const page = await open("", { motion: false });
-    const link = page.locator(".workCard .workLink").first();
+    const link = page.locator('a.go[href="reports/agentic-healthcare-analytics.html"]');
     await link.scrollIntoViewIfNeeded();
     await Promise.all([page.waitForURL("**/agentic-healthcare-analytics.html"), link.click()]);
     await page.waitForFunction(() => window.__vt !== undefined);
@@ -111,26 +114,26 @@ try {
   {
     const page = await open("", { js: false });
     await page.waitForTimeout(1200);
-    assert.equal(await page.evaluate(() => [".title-word", ".title-line", ".proofItem"].flatMap((s) => [...document.querySelectorAll(s)]).filter((el) => getComputedStyle(el).opacity !== "1").length), 0, "the hero is fully visible without JS once its entrance ends");
+    assert.deepEqual(await page.evaluate((hero) => hero.map((s) => getComputedStyle(document.querySelector(s)).opacity), HERO), ["1", "1", "1", "1"], "the hero is fully visible without JS");
     await page.context().close();
   }
 
   // ---- S1 wordmark, S4 progress, R7 header edge.
-  for (const [path, navSel, pseudo] of [["", "#navigation", "::before"], [REPORT, ".researchNav", "::after"], [ESSAY, ".researchNav", "::after"], ["log.html", ".researchNav", "::after"]]) {
+  for (const path of [REPORT, ESSAY, "log.html"]) {
     const page = await open(path);
     await settle(page);
-    const read = () => page.evaluate(([sel, ps]) => ({
+    const read = () => page.evaluate(() => ({
       wm: [...document.querySelectorAll(".wmRest")].map((el) => el.getBoundingClientRect().width),
-      bar: getComputedStyle(document.querySelector(sel), ps).scale,
-      navH: document.querySelector(sel).getBoundingClientRect().height,
-      brand: document.querySelector(".navbar-brand, .researchBrand").textContent.replace(/\s+/g, " ").trim(),
-      name: document.querySelector(".navbar-brand, .researchBrand").getAttribute("aria-label") ?? document.querySelector(".navbar-brand, .researchBrand").textContent.replace(/\s+/g, " ").trim(),
-    }), [navSel, pseudo]);
+      bar: getComputedStyle(document.querySelector(".researchNav"), "::after").scale,
+      navH: document.querySelector(".researchNav").getBoundingClientRect().height,
+      brand: document.querySelector(".researchBrand").textContent.replace(/\s+/g, " ").trim(),
+      name: document.querySelector(".researchBrand").getAttribute("aria-label") ?? document.querySelector(".researchBrand").textContent.replace(/\s+/g, " ").trim(),
+    }));
     const top = await read();
     assert.match(top.brand, /^Tony Koo/, `/${path}: the brand still reads "Tony Koo"`);
     assert.match(top.name, /^Tony Koo/, `/${path}: the brand's accessible name starts with the name`);
     assert.ok(await page.getByRole("link", { name: /^Tony Koo( |$)/ }).count() >= 1, `/${path}: assistive technology reads the brand as "Tony Koo"`);
-    const linkX = () => page.evaluate(() => Math.round(document.querySelector("#navbarNav .nav-link, .researchNavLinks a").getBoundingClientRect().left));
+    const linkX = () => page.evaluate(() => Math.round(document.querySelector(".researchNavLinks a").getBoundingClientRect().left));
     const restX = await linkX();
     assert.ok(top.wm.every((w) => w > 10), `/${path}: wordmark is whole at the top (${top.wm.map(Math.round)})`);
     assert.ok(near(parseFloat(top.bar), 0), `/${path}: progress bar is empty at the top (${top.bar})`);
@@ -155,23 +158,13 @@ try {
   // ---- E1–E4 entrances.
   {
     const page = await open("");
-    const hero = await page.evaluate(() => [".title-word", ".title-line", ".heroActions", ".proofItem:nth-child(1)", ".proofItem:nth-child(2)", ".proofItem:nth-child(3)"].map((sel) => {
-      const a = window.__entrance.find((x) => x.el === document.querySelector(`.fieldIntro ${sel}`));
-      return a ? [a.duration, a.delay, a.props] : null;
-    }));
-    assert.deepEqual(hero.map((h) => h?.[0]), [500, 500, 500, 500, 500, 500], "hero steps last 500ms");
-    assert.deepEqual(hero.map((h) => h?.[1]), [0, 80, 160, 240, 320, 400], "hero steps are 80ms apart");
-    assert.ok(hero.every((h) => h[2] === "opacity,translate"), `hero steps animate opacity and translate only (${hero[0][2]})`);
-    const caret = await page.evaluate(() => window.__caret);
-    assert.deepEqual(caret, [1], `the caret plays once (${caret})`);
     await page.waitForFunction(() => window.__launcher !== undefined);
     const launcher = await page.evaluate(() => window.__launcher);
     assert.deepEqual(launcher, [400, 600, 1], "the launcher arrives once, 600ms after it is added");
     await settle(page);
-    const end = await page.evaluate(() => ({ faded: [".title-word", ".title-line", ".heroActions", ".proofItem", ".findAskLauncher"].flatMap((s) => [...document.querySelectorAll(s)]).filter((el) => getComputedStyle(el).opacity !== "1" || !["none", "0px", "0px 0px"].includes(getComputedStyle(el).translate)).length, caret: getComputedStyle(document.querySelector(".claimCaret")).opacity, infinite: document.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity && !/^field/.test(a.animationName ?? "")).map((a) => a.animationName) }));
+    const end = await page.evaluate((hero) => ({ faded: [...hero, ".findAskLauncher"].map((s) => document.querySelector(s)).filter((el) => getComputedStyle(el).opacity !== "1" || !["none", "0px", "0px 0px"].includes(getComputedStyle(el).translate)).length, infinite: document.getAnimations().filter((a) => a.effect.getTiming().iterations === Infinity).map((a) => a.animationName) }), OPENING);
     assert.equal(end.faded, 0, "after the entrance everything is in place");
-    assert.equal(end.caret, "0", "the caret is gone when it finishes");
-    assert.deepEqual(end.infinite, [], "nothing loops on an idle homepage, apart from the field's own walking characters");
+    assert.deepEqual(end.infinite, [], "nothing loops on an idle homepage");
     await page.context().close();
     for (const path of [REPORT, ESSAY]) {
       const p = await open(path);
@@ -189,7 +182,7 @@ try {
     const page = await open("");
     await settle(page);
     assert.equal(await page.evaluate(() => new Set([...document.querySelectorAll("*")].map((el) => getComputedStyle(el).viewTransitionName).filter((n) => n && n !== "none")).size === [...document.querySelectorAll("*")].map((el) => getComputedStyle(el).viewTransitionName).filter((n) => n && n !== "none").length), true, "view-transition names are unique on the homepage");
-    await page.locator('a.nav-link[href="#writing"]').click();
+    await page.locator('.nav a[href="#writing"]').click();
     assert.equal(await page.evaluate(() => document.documentElement.classList.contains("is-leaving")), false, "a hash link does not start the navigation hairline");
     const hairline = await page.evaluate(() => { document.documentElement.classList.add("is-leaving"); const a = document.getAnimations().find((x) => x.animationName === "nav-hairline"); const t = a?.effect.getTiming(); document.documentElement.classList.remove("is-leaving"); return t ? [t.duration, t.delay, t.iterations] : null; });
     assert.deepEqual(hairline, [1100, 200, 8], "the hairline waits 200ms and runs at most 8 times");
@@ -211,14 +204,14 @@ try {
         await page.goto(`${base}/`);
         await settle(page);
         await page.waitForTimeout(900); // let any smooth scroll from the previous step finish
-        const link = page.locator(`.workCard:has([style*="wk-${slug}"]) .workLink`);
+        const link = page.locator(`article:has([style*="wk-${slug}"]) a.go`);
         await link.scrollIntoViewIfNeeded();
         await Promise.all([page.waitForURL(`**/${file}.html`), link.click()]);
         await page.waitForFunction(() => window.__vt !== undefined);
         ran = await page.evaluate(() => window.__vt);
       }
-      assert.equal(ran, true, `${slug}: the card hands over to its report with a view transition`);
-      assert.equal(await page.evaluate((s) => getComputedStyle(document.querySelector("main h1")).viewTransitionName, slug), `wk-${slug}`, `${slug}: the report title carries the card's name`);
+      assert.equal(ran, true, `${slug}: the project hands over to its report with a view transition`);
+      assert.equal(await page.evaluate((s) => getComputedStyle(document.querySelector("main h1")).viewTransitionName, slug), `wk-${slug}`, `${slug}: the report title carries the project's name`);
       assert.equal(await page.evaluate(() => { const n = [...document.querySelectorAll("*")].map((el) => getComputedStyle(el).viewTransitionName).filter((x) => x && x !== "none"); return new Set(n).size === n.length; }), true, `${slug}: names are unique on the report`);
     }
     await page.goBack();
@@ -229,57 +222,29 @@ try {
 
   // ---- R1–R10 responses.
   {
-    const page = await open("");
+    const page = await open("field.html");
     await settle(page);
-    const css = (sel, prop, pseudo) => page.evaluate(([s, p, ps]) => getComputedStyle(document.querySelector(s), ps ?? undefined)[p], [sel, prop, pseudo]);
-    const card = page.locator(".workCard").first();
-    await card.scrollIntoViewIfNeeded();
-    const before = await css(".workCard", "backgroundColor");
-    await card.hover();
+    const css = (sel, prop) => page.evaluate(([s, p]) => getComputedStyle(document.querySelector(s))[p], [sel, prop]);
+    const entry = page.locator(".logEntry a").first();
+    await entry.scrollIntoViewIfNeeded();
+    assert.equal(await css(".logEntry a", "textUnderlineOffset"), "3px", "a log link's underline rests at 3px");
+    await entry.hover();
     await page.waitForTimeout(350);
-    assert.equal(await css(".workCard .workArt", "scale"), "1.02", "card art eases to 1.02 on hover");
-    assert.equal(await css(".workCard .workLink > span", "translate"), "3px", "the card's arrow moves 3px");
-    assert.notEqual(await css(".workCard", "backgroundColor"), before, "the card's tone steps on hover");
-    assert.equal(await css(".workCard .workLink", "textUnderlineOffset"), "3px", "the link's underline rests at 3px while only the card is hovered");
-    await page.locator(".workCard .workLink").first().hover();
-    await page.waitForTimeout(350);
-    assert.equal(await css(".workCard .workLink", "textUnderlineOffset"), "5px", "the underline settles to 5px on link hover");
-    const durations = await page.evaluate(() => [".workArt", ".workLink", ".workLink > span", ".workCard", ".workListTitle", "#darkModeToggle"].map((s) => [s, Math.max(...getComputedStyle(document.querySelector(s)).transitionDuration.split(",").map((d) => parseFloat(d) * (d.includes("ms") ? 1 : 1000)))]));
+    assert.equal(await css(".logEntry a", "textUnderlineOffset"), "5px", "the underline settles to 5px on link hover");
+    assert.equal(await css(".logEntry .questMark", "translate"), "2px", "the row's mark moves 2px");
+    const durations = await page.evaluate(() => [".logEntry a", ".questMark", ".fieldCastChoices button", "[data-theme-toggle]"].map((s) => [s, Math.max(...getComputedStyle(document.querySelector(s)).transitionDuration.split(",").map((d) => parseFloat(d) * (d.includes("ms") ? 1 : 1000)))]));
     for (const [sel, ms] of durations) assert.ok(ms > 0 && ms <= 300, `${sel}: interaction transition is ${ms}ms (limit 300)`);
-    const row = page.locator(".workList > li").first();
-    await row.scrollIntoViewIfNeeded();
-    const rowBefore = await css(".workList > li .workListTitle", "color");
-    await row.hover();
-    await page.waitForTimeout(350);
-    assert.notEqual(await css(".workList > li .workListTitle", "color"), rowBefore, "a list row's title takes the accent on hover");
     // Theme: the page does not smear, and the icon settles in only after a toggle.
-    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("#darkModeToggle svg")].flatMap((el) => el.getAnimations().map((a) => a.animationName))), [], "the theme icon does not animate on load");
-    await page.locator("#darkModeToggle").click();
-    await page.waitForSelector("#darkModeToggle svg"); // the icon library redraws the icon a moment after the click
-    const icon = await page.evaluate(() => { const a = document.querySelector("#darkModeToggle svg")?.getAnimations().find((x) => /^icon-in-/.test(x.animationName)); return a ? a.effect.getTiming().duration : null; });
+    await page.goto(`${base}/`);
+    await settle(page);
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll("[data-theme-toggle] svg")].flatMap((el) => el.getAnimations().map((a) => a.animationName))), [], "the theme icon does not animate on load");
+    await page.locator("[data-theme-toggle]").click();
+    await page.waitForSelector("[data-theme-toggle] svg");
+    const icon = await page.evaluate(() => { const a = document.querySelector("[data-theme-toggle] svg")?.getAnimations().find((x) => /^icon-in-/.test(x.animationName)); return a ? a.effect.getTiming().duration : null; });
     assert.equal(icon, 160, "after a toggle the new icon settles in over 160ms");
-    const fades = await page.evaluate(async () => { document.querySelector("#darkModeToggle").click(); await new Promise((r) => requestAnimationFrame(r)); const n = document.getAnimations().filter((a) => /color|background|border|shadow/.test(a.transitionProperty ?? "")).map((a) => `${a.transitionProperty}@${a.effect.target.tagName}.${a.effect.target.className}`.slice(0, 50)); document.querySelector("#darkModeToggle").click(); return n; });
+    const fades = await page.evaluate(async () => { document.querySelector("[data-theme-toggle]").click(); await new Promise((r) => requestAnimationFrame(r)); const n = document.getAnimations().filter((a) => /color|background|border|shadow/.test(a.transitionProperty ?? "")).map((a) => `${a.transitionProperty}@${a.effect.target.tagName}.${a.effect.target.className}`.slice(0, 50)); document.querySelector("[data-theme-toggle]").click(); return n; });
     assert.deepEqual(fades.slice(0, 4), [], "no colour fades while the theme flips");
-    await page.locator("#darkModeToggle").click();
-    // Details: content fades and, in Chromium, the height animates.
-    const details = page.locator("#resume details").first();
-    await details.scrollIntoViewIfNeeded();
-    // Chrome does not list ::details-content transitions, so sample the values while they move.
-    const opening = await page.evaluate(async () => {
-      const el = document.querySelector("#resume details");
-      const cs = getComputedStyle(el, "::details-content");
-      const declared = [cs.transitionProperty, cs.transitionDuration];
-      el.querySelector("summary").click();
-      const frames = [];
-      for (let i = 0; i < 6; i++) { await new Promise((r) => requestAnimationFrame(r)); frames.push([parseFloat(cs.opacity), parseFloat(cs.blockSize)]); }
-      await new Promise((r) => setTimeout(r, 400));
-      return { declared, frames, end: [parseFloat(cs.opacity), parseFloat(cs.blockSize)] };
-    });
-    assert.deepEqual(opening.declared, ["block-size, opacity, content-visibility", "0.24s, 0.24s, 0.24s"], "details content declares 240ms transitions");
-    assert.ok(opening.frames.some(([o]) => o > 0 && o < 1), `details content fades in (${opening.frames.map((f) => f[0].toFixed(2))})`);
-    assert.ok(opening.frames.some(([, h]) => h > 0 && h < opening.end[1]), "details height animates where supported");
-    assert.equal(opening.end[0], 1, "details content ends fully visible");
+    await page.locator("[data-theme-toggle]").click();
     // Ask dialog: opens from the launcher's corner.
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     // Hold the conversation frame back for a moment so the loading state can be observed.
@@ -295,13 +260,13 @@ try {
     await page.context().close();
 
     // Touch devices get no hover movement.
-    const touch = await open("", { touch: true, width: 390, height: 844 });
+    const touch = await open("field.html", { touch: true, width: 390, height: 844 });
     await settle(touch);
-    await touch.locator(".workCard").first().scrollIntoViewIfNeeded();
-    await touch.locator(".workCard .workArt").first().dispatchEvent("mouseover");
-    await touch.locator(".workCard").first().hover({ force: true }).catch(() => {});
+    await touch.locator(".logEntry a").first().scrollIntoViewIfNeeded();
+    await touch.locator(".logEntry a").first().dispatchEvent("mouseover");
+    await touch.locator(".logEntry").first().hover({ force: true }).catch(() => {});
     await touch.waitForTimeout(300);
-    assert.notEqual(await touch.evaluate(() => getComputedStyle(document.querySelector(".workCard .workArt")).scale), "1.02", "no hover movement on a touch device");
+    assert.deepEqual(await touch.evaluate(() => [getComputedStyle(document.querySelector(".logEntry a")).textUnderlineOffset, getComputedStyle(document.querySelector(".questMark")).translate]), ["3px", "none"], "no hover movement on a touch device");
     await touch.context().close();
 
     // Header links on inner pages: the underline grows from the left.

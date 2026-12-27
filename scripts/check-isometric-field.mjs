@@ -9,7 +9,7 @@ const base = process.env.SITE_BASE_URL || 'http://localhost:8000';
 
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await page.goto(base);
+  await page.goto(`${base}/field.html`);
   const scene = page.locator('.fieldScene');
   const engineer = scene.locator('[data-persona="ai-engineer"]');
   assert.equal(await scene.getAttribute('data-season'), 'summer');
@@ -93,7 +93,7 @@ try {
   await page.close();
 
   const roaming = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await roaming.goto(base);
+  await roaming.goto(`${base}/field.html`);
   const roamingScene = roaming.locator('.fieldScene');
   await roamingScene.scrollIntoViewIfNeeded();
   const student = roamingScene.locator('[data-persona="student"]');
@@ -123,7 +123,7 @@ try {
   await roaming.close();
 
   const castCollision = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
-  await castCollision.goto(base);
+  await castCollision.goto(`${base}/field.html`);
   const collisionScene = castCollision.locator('.fieldScene');
   await collisionScene.scrollIntoViewIfNeeded();
   const collisionWorld = await collisionScene.locator('.fieldWorld').boundingBox();
@@ -147,12 +147,12 @@ try {
   await castCollision.close();
 
   const still = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
-  await still.goto(base);
+  await still.goto(`${base}/field.html`);
   await still.locator('.fieldScene').scrollIntoViewIfNeeded();
   assert.equal(await still.locator('.personaAnimated').first().isVisible(), false);
   await still.close();
   const quietDesktop = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
-  await quietDesktop.goto(base);
+  await quietDesktop.goto(`${base}/field.html`);
   await quietDesktop.locator('.fieldScene').scrollIntoViewIfNeeded();
   const quietEngineer = quietDesktop.locator('[data-persona="ai-engineer"]');
   const quietBox = await quietEngineer.boundingBox();

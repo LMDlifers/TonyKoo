@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The pixel field | Tony Koo</title>
+  <meta name="description" content="A small pixel map. Each character leads to a part of Tony Koo's portfolio.">
+  <link rel="canonical" href="https://lmdlifers.github.io/TonyKoo/field.html">
+  <link rel="icon" href="images/portfolio/tonykoo.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&family=Host+Grotesk:wght@400;500;600&family=Geist+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/guide-widget.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/log.css">
+  <link rel="stylesheet" href="css/portfolio-field.css">
+  <link rel="stylesheet" href="css/motion.css">
+</head>
+<body>
+  <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('darkMode')==='enabled')document.body.classList.add('dark-mode')}catch(_){}</script>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <nav class="nav w" aria-label="Main">
+      <a class="who" href="index.html">Tony Koo</a>
+      <a href="index.html#portfolio">Work</a>
+      <a href="index.html#resume">Experience</a>
+      <a href="index.html#writing">Writing</a>
+      <button type="button" data-theme-toggle aria-label="Switch to dark mode">◐</button>
+      <a class="btn keep" href="#contact">Contact</a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="w">
+      <div class="fieldIntro">
+        <h1>The pixel field</h1>
+        <p>Pick a character to see where it leads.</p>
+      </div>
+      <div class="fieldScene" data-season="summer" data-cast="work" role="region" aria-labelledby="fieldHeading">
+          <div class="fieldToolbar">
+              <h2 id="fieldHeading" class="fieldToolbarTitle">Explore the field</h2>
+              <div class="fieldToolbarControls">
+              <div class="fieldCastChoices" role="group" aria-label="Character cast" hidden>
+                  <button type="button" data-cast-choice="work" aria-pressed="true">Work</button>
+                  <button type="button" data-cast-choice="ideas" aria-pressed="false">Ideas</button>
+                  <button type="button" data-cast-choice="methods" aria-pressed="false">Methods</button>
+              </div>
+              </div>
+          </div>
+          <div class="fieldWorld">
+          <div class="fieldSeasonChoices" role="group" aria-label="Map season">
+              <button type="button" data-season-choice="summer" aria-pressed="true" aria-label="Summer"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6l1.4 1.4m10 10 1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg></button>
+              <button type="button" data-season-choice="snow" aria-pressed="false" aria-label="Snow"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9m0-9-15.6 9M9.5 4.5 12 7l2.5-2.5m-5 15L12 17l2.5 2.5"/></svg></button>
+          </div>
+          <a class="personaStation" data-persona="ai-engineer" data-casts="work" data-destination-label="Projects" data-x="0.28" data-y="0.62" style="--x: .28; --y: .62" href="index.html#portfolio" aria-controls="fieldSelectionCard" aria-expanded="false">
+              <img class="personaStill" src="images/portfolio-field/ai-engineer-still.png" alt="" width="128" height="160">
+              <span class="personaAnimated" hidden aria-hidden="true"></span>
+              <span class="personaLabel"><span class="personaRole">AI Engineer</span> <span class="personaDest">Projects</span></span>
+              <span class="personaDescription">Build and inspect practical systems.</span>
+          </a>
+          <a class="personaStation" data-persona="researcher" data-casts="work ideas" data-destination-label="Research" data-x="0.50" data-y="0.49" style="--x: .50; --y: .49" href="research/" aria-controls="fieldSelectionCard" aria-expanded="false">
+              <img class="personaStill" src="images/portfolio-field/researcher-still.png" alt="" width="128" height="160">
+              <span class="personaAnimated" hidden aria-hidden="true"></span>
+              <span class="personaLabel"><span class="personaRole">Researcher</span> <span class="personaDest">Research</span></span>
+              <span class="personaDescription">Explore papers, experiments, and ideas.</span>
+          </a>
+          <a class="personaStation" data-persona="student" data-casts="work" data-destination-label="Background" data-x="0.72" data-y="0.62" style="--x: .72; --y: .62" href="index.html#resume" aria-controls="fieldSelectionCard" aria-expanded="false">
+              <img class="personaStill" src="images/portfolio-field/student-still.png" alt="" width="128" height="160">
+              <span class="personaAnimated" hidden aria-hidden="true"></span>
+              <span class="personaLabel"><span class="personaRole">Student</span> <span class="personaDest">Background</span></span>
+              <span class="personaDescription">Follow my education and experience.</span>
+          </a>
+          <a class="personaStation" data-persona="writer" data-casts="ideas" data-destination-label="Writing" data-x="0.28" data-y="0.62" style="--x: .28; --y: .62" href="index.html#writing" aria-controls="fieldSelectionCard" aria-expanded="false" hidden>
+              <img class="personaStill" src="images/portfolio-field/writer-still.png" alt="" width="128" height="160">
+              <span class="personaAnimated" hidden aria-hidden="true"></span>
+              <span class="personaLabel"><span class="personaRole">Writer</span> <span class="personaDest">Writing</span></span>
+              <span class="personaDescription">Turn project lessons into useful guides.</span>
+          </a>
+          <a class="personaStation" data-persona="reader" data-casts="ideas" data-destination-label="Reading" data-x="0.72" data-y="0.62" style="--x: .72; --y: .62" href="about.html#reading" aria-controls="fieldSelectionCard" aria-expanded="false" hidden>
+              <img class="personaStill" src="images/portfolio-field/reader-still.png" alt="" width="128" height="160">
+              <span class="personaAnimated" hidden aria-hidden="true"></span>
+              <span class="personaLabel"><span class="personaRole">Reader</span> <span class="personaDest">Reading</span></span>
+              <span class="personaDescription">Explore the books and ideas behind the work.</span>
+          </a>
+          <a class="personaStation" data-persona="quant" data-casts="methods" data-destination-label="Quant projects" data-x="0.28" data-y="0.62" style="--x: .28; --y: .62" href="index.html#portfolio" aria-controls="fieldSelectionCard" aria-expanded="false" hidden>
+              <img class="personaStill" src="images/portfolio-field/quant-still.png" alt="" width="128" height="160">
+              <span class="personaAnimated" hidden aria-hidden="true"></span>
+              <span class="personaLabel"><span class="personaRole">Quant</span> <span class="personaDest">Projects</span></span>
+              <span class="personaDescription">Explore quantitative models and analytical tools.</span>
+          </a>
+          <a class="personaStation" data-persona="architect" data-casts="methods" data-destination-label="Systems research" data-x="0.50" data-y="0.49" style="--x: .50; --y: .49" href="research/how-to-choose-a-system-boundary.html" aria-controls="fieldSelectionCard" aria-expanded="false" hidden>
+              <img class="personaStill" src="images/portfolio-field/architect-still.png" alt="" width="128" height="160">
+              <span class="personaAnimated" hidden aria-hidden="true"></span>
+              <span class="personaLabel"><span class="personaRole">Architect</span> <span class="personaDest">Systems</span></span>
+              <span class="personaDescription">See how I reason about system boundaries and reliability.</span>
+          </a>
+          <a class="personaStation" data-persona="investor" data-casts="methods" data-destination-label="Decision research" data-x="0.72" data-y="0.62" style="--x: .72; --y: .62" href="research/how-to-decide-under-uncertainty.html" aria-controls="fieldSelectionCard" aria-expanded="false" hidden>
+              <img class="personaStill" src="images/portfolio-field/investor-still.png" alt="" width="128" height="160">
+              <span class="personaAnimated" hidden aria-hidden="true"></span>
+              <span class="personaLabel"><span class="personaRole">Investor</span> <span class="personaDest">Decisions</span></span>
+              <span class="personaDescription">Study evidence, uncertainty, and the risks behind a choice.</span>
+          </a>
+          </div>
+          <div class="fieldSelectionCard pixelFrame" id="fieldSelectionCard" hidden>
+              <img class="fieldSelectionPortrait" src="images/portfolio-field/ai-engineer-still.png" alt="" aria-hidden="true" width="64" height="80">
+              <div>
+                  <strong class="fieldSelectionTitle"></strong>
+                  <p class="fieldSelectionDescription"></p>
+                  <p class="fieldSelectionStatus" hidden></p>
+              </div>
+              <a class="fieldSelectionLink" href="index.html#portfolio">Open destination <span aria-hidden="true">↗</span></a>
+              <button class="fieldSelectionClose" type="button" aria-label="Deselect character">×</button>
+          </div>
+          <div class="fieldFallbackLinks" aria-label="More ways to explore">
+              <a href="index.html#writing"><span class="personaRole">Writer</span> <span class="personaDest">Writing</span></a>
+              <a href="about.html#reading"><span class="personaRole">Reader</span> <span class="personaDest">Reading</span></a>
+              <a href="index.html#portfolio"><span class="personaRole">Quant</span> <span class="personaDest">Projects</span></a>
+              <a href="research/how-to-choose-a-system-boundary.html"><span class="personaRole">Architect</span> <span class="personaDest">Systems</span></a>
+              <a href="research/how-to-decide-under-uncertainty.html"><span class="personaRole">Investor</span> <span class="personaDest">Decisions</span></a>
+          </div>
+      </div>
+    </div>
+
+    <section id="log" aria-labelledby="logHeading">
+      <div class="w">
+        <h2 id="logHeading">Lab log</h2>
+        <p class="logLead">Date each page was added to this site.</p>
+        <ol class="logList">
+            <li class="logEntry" data-date="2026-10-22" data-kind="article" data-href="research/when-a-website-needs-a-digital-twin.html" data-destination="research/"><img class="questMark" src="images/ui/quest-done.svg" alt="" aria-hidden="true" width="12" height="12"> <time datetime="2026-10-22" title="Added to site">22 Oct 2026</time> <a href="research/when-a-website-needs-a-digital-twin.html">When a website needs a digital twin</a> <span class="logKind">Article</span></li>
+            <li class="logEntry" data-date="2026-10-22" data-kind="article" data-href="research/how-agent-loops-work.html" data-destination="research/"><img class="questMark" src="images/ui/quest-done.svg" alt="" aria-hidden="true" width="12" height="12"> <time datetime="2026-10-22" title="Added to site">22 Oct 2026</time> <a href="research/how-agent-loops-work.html">How agent loops work</a> <span class="logKind">Article</span></li>
+            <li class="logEntry" data-date="2026-10-17" data-kind="article" data-href="research/how-coding-agents-find-and-change-code.html" data-destination="research/"><img class="questMark" src="images/ui/quest-done.svg" alt="" aria-hidden="true" width="12" height="12"> <time datetime="2026-10-17" title="Added to site">17 Oct 2026</time> <a href="research/how-coding-agents-find-and-change-code.html">How coding agents find and change code</a> <span class="logKind">Article</span></li>
+            <li class="logEntry" data-date="2026-10-17" data-kind="article" data-href="research/from-specification-to-verified-release.html" data-destination="research/"><img class="questMark" src="images/ui/quest-done.svg" alt="" aria-hidden="true" width="12" height="12"> <time datetime="2026-10-17" title="Added to site">17 Oct 2026</time> <a href="research/from-specification-to-verified-release.html">From specification to verified release</a> <span class="logKind">Article</span></li>
+            <li class="logEntry" data-date="2026-10-15" data-kind="article" data-href="research/when-an-ml-model-is-ready.html" data-destination="research/"><img class="questMark" src="images/ui/quest-done.svg" alt="" aria-hidden="true" width="12" height="12"> <time datetime="2026-10-15" title="Added to site">15 Oct 2026</time> <a href="research/when-an-ml-model-is-ready.html">When an ML model is ready for production</a> <span class="logKind">Article</span></li>
+        </ol>
+        <a class="logMore" href="log.html">Full lab log</a>
+      </div>
+    </section>
+  </main>
+  <footer class="end" id="contact">
+    <div class="w">
+      <h2>Want to check something?</h2>
+      <p>Ask me how any of this was built or measured.</p>
+      <ul class="links">
+        <li><a class="go" href="mailto:tonykooyelong@gmail.com">Email Tony</a></li>
+        <li><a class="go" href="https://github.com/LMDlifers">GitHub</a></li>
+        <li><a class="go" href="files/Resume_TonyKooYeLong.pdf">Résumé</a></li>
+        <li><a class="go" href="log.html">Lab log</a></li>
+        <li><a href="colophon.html" class="go">Colophon</a></li>
+      </ul>
+    </div>
+  </footer>
+  <script type="module" src="js/portfolio-field.mjs"></script>
+  <script type="module" src="js/chat-overlay.mjs"></script>
+  <script src="js/theme-toggle.js" defer></script>
+  <script src="js/motion.js" defer></script>
+</body>
+</html>

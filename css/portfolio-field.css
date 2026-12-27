@@ -1,20 +1,26 @@
-/* Homepage field: the copy and native links work even if its script never loads. */
-#heroSection { min-height: 0; height: auto; padding: 84px 0 0; overflow: visible; }
-#portfolioField { max-width: 1440px; margin: auto; display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); align-items: center; gap: 22px; min-height: min(78svh, 680px); padding: 18px 3vw 34px; }
-.fieldIntro { max-width: 1000px; padding: 18px 2vw 24px; position: relative; z-index: 1; }
-.fieldIntro .heroTitle { font-size: clamp(36px, 3.6vw, 56px); line-height: 1.1; margin: 12px 0; }
-.fieldIntro .heroActions { margin: 20px 0 0; }
-.fieldIntro .heroButton { min-height: 44px; }
-.fieldIntro .title-word, .fieldIntro .title-line { animation: none; opacity: 1; }
+/* The pixel field on field.html: the copy and native links work even if its script never loads. */
+/* A still glyph scatter sits behind the intro and wakes briefly under the pointer. */
+.fieldIntro { position: relative; isolation: isolate; padding-bottom: 24px; }
+.fieldIntro > .glyphField { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; user-select: none; mask-image: linear-gradient(90deg, transparent 24%, #000 70%); }
+.fieldIntro > :not(.glyphField) { position: relative; z-index: 1; }
+.fieldIntro p { color: var(--color-muted); }
+@media (max-width: 767px) { .fieldIntro > .glyphField { opacity: .5; mask-image: linear-gradient(90deg, transparent 42%, #000 95%); } }
 
-.fieldScene { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0; position: relative; color: #223a3e; }
+.fieldScene { width: 100%; max-width: 1000px; margin: 0; padding: 0; position: relative; color: #223a3e; }
 .fieldToolbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 0 8px 12px; }
-.fieldToolbarTitle { color: #536a69; margin: 0; font-size: 18px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.fieldToolbarTitle { color: #536a69; margin: 0; font: 600 24px/1 var(--font-display); letter-spacing: 0; white-space: nowrap; }
 .fieldToolbarControls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.fieldCastChoices, .fieldSeasonChoices { display: flex; gap: 4px; padding: 4px; border: 1px solid #bdc9c9; border-radius: 999px; background: #f4f6f3; }
+.fieldCastChoices, .fieldSeasonChoices { display: flex; gap: 4px; padding: 4px; border: 1px solid #bdc9c9; border-radius: var(--radius-control); background: #f4f6f3; }
 .fieldCastChoices[hidden] { display: none; }
-.fieldCastChoices button, .fieldSeasonChoices button { min-width: 76px; min-height: 36px; padding: 4px 12px; border: 0; border-radius: 999px; background: transparent; color: #405759; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
-.fieldCastChoices button[aria-pressed="true"], .fieldSeasonChoices button[aria-pressed="true"] { background: #283f44; color: #fff; box-shadow: 0 1px 4px #172c3030; }
+.fieldCastChoices button, .fieldSeasonChoices button { min-width: 44px; min-height: 44px; padding: 4px 12px; border: 0; border-radius: var(--radius-control); background: transparent; box-shadow: 0 2px 0 var(--lab-line-strong); color: #405759; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+/* The season pair sits quietly in the map's corner. */
+.fieldWorld .fieldSeasonChoices { position: absolute; top: 12px; left: 12px; z-index: 30; gap: 2px; padding: 2px; }
+.fieldSeasonChoices button { display: inline-grid; place-items: center; width: 44px; padding: 0; }
+html:not(.js) .fieldSeasonChoices { display: none; }
+/* Console-button press: every control rests on a hard 2px shadow and presses 2px down into it. */
+.fieldCastChoices button, .fieldSeasonChoices button, .fieldSelectionLink, .logMore { transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-hover) var(--ease-standard), color var(--dur-hover) var(--ease-standard), box-shadow var(--dur-press) var(--ease-out); }
+:is(.fieldCastChoices, .fieldSeasonChoices) button:active, .fieldSelectionLink:active, .logMore:active { transform: translateY(2px); box-shadow: none; }
+.fieldCastChoices button[aria-pressed="true"], .fieldSeasonChoices button[aria-pressed="true"] { background: #283f44; color: #fff; }
 @media (hover: hover) {
 .fieldCastChoices button:hover:not([aria-pressed="true"]), .fieldSeasonChoices button:hover:not([aria-pressed="true"]) { background: #e3e9e7; }
 }
@@ -42,7 +48,7 @@ body.dark-mode .fieldScene[data-season="snow"] .fieldWorld { background-image: u
 .personaLabel { max-width: none; padding: 5px 8px; border: 1px solid #b8c7c6; border-radius: 7px; background: #fbfcf8f2; box-shadow: 0 3px 9px #0c263225; color: #253e40; font-size: 12px; font-weight: 750; line-height: 1.25; white-space: nowrap; }
 .personaDescription { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .personaStation:is(:hover, :focus-visible, [aria-expanded="true"]) .personaLabel { border-color: #b46d4d; background: #fffaf1; }
-.personaStation:focus-visible, .fieldCastChoices button:focus-visible, .fieldSeasonChoices button:focus-visible, .fieldSelectionCard :focus-visible, .fieldIntro a:focus-visible { outline: 3px solid #aa6747; outline-offset: 4px; }
+.personaStation:focus-visible, .fieldCastChoices button:focus-visible, .fieldSeasonChoices button:focus-visible, .fieldSelectionCard :focus-visible { outline: 3px solid #aa6747; outline-offset: 4px; }
 .personaStation[aria-expanded="true"], .personaStation:focus-visible { z-index: 20; }
 .personaStation.is-dragging { z-index: 30; }
 @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
@@ -52,16 +58,25 @@ body.dark-mode .fieldScene[data-season="snow"] .fieldWorld { background-image: u
 }
 @keyframes fieldWalkFrames { to { background-position-x: -768px; } }
 
-.fieldSelectionCard { position: absolute; z-index: 40; top: 74px; right: 38px; width: min(270px, 32%); padding: 18px 38px 18px 18px; border: 1px solid #c6d2d0; border-radius: 14px; background: #fbfcf9f7; box-shadow: 0 16px 35px #142b3440; }
+/* One 9-slice pixel frame (images/ui, built by scripts/build-portfolio-field-art.py). The hard shadow is in the art. */
+.pixelFrame { border: 8px solid; border-image: url(../images/ui/pixel-frame-day.svg) 8 fill / 8px / 0 stretch; image-rendering: pixelated; }
+body.dark-mode .pixelFrame { border-image-source: url(../images/ui/pixel-frame-night.svg); }
+
+/* The field card as an RPG dialogue box: the speaker's portrait, a pixel name tag, the line. */
+.fieldSelectionCard { position: absolute; z-index: 40; top: 74px; right: 38px; width: min(270px, 32%); display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 12px; align-items: start; padding: 18px 38px 18px 18px; }
 .fieldSelectionCard[hidden] { display: none; }
-.fieldSelectionCard strong { display: block; font-size: 16px; }
+/* The link and every later line stay in the text column; the portrait owns column one. */
+.fieldSelectionCard > :not(.fieldSelectionPortrait, .fieldSelectionClose) { grid-column: 2; }
+.fieldSelectionPortrait { width: 64px; height: 80px; image-rendering: pixelated; }
+.fieldSelectionTitle { display: block; font: 600 16px/1.5 var(--font-display); letter-spacing: 0; }
 .fieldSelectionCard p { margin: 6px 0 12px; color: #506465; font-size: 13px; line-height: 1.45; }
 .fieldSelectionLink { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; color: #1c5653; font-size: 13px; font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
-.fieldSelectionClose { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: #42585b; cursor: pointer; font-size: 23px; line-height: 1; }
+.fieldSelectionClose { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: #42585b; cursor: pointer; font-family: inherit; font-size: 23px; line-height: 1; }
 .fieldSelectionClose:hover { background: #e8efec; }
-.fieldFallbackLinks { display: flex; gap: 14px; padding: 12px 8px; font-size: 13px; font-weight: 700; }
+.fieldFallbackLinks { display: flex; flex-wrap: wrap; gap: 0 14px; padding: 12px 8px; font-size: 13px; font-weight: 700; }
+.fieldFallbackLinks a { display: inline-flex; align-items: center; min-height: 44px; }
 .fieldScene[data-enhanced="true"] .fieldFallbackLinks { display: none; }
-body.dark-mode .fieldScene { color: #e9eeed; }
+body.dark-mode .fieldScene, body.dark-mode .personaStation { color: #eff3f5; }
 body.dark-mode .fieldToolbarTitle { color: #a9babf; }
 body.dark-mode .fieldCastChoices, body.dark-mode .fieldSeasonChoices { border-color: #465860; background: #1b282f; }
 body.dark-mode .fieldCastChoices button, body.dark-mode .fieldSeasonChoices button { color: #d4e2e2; }
@@ -69,38 +84,31 @@ body.dark-mode .fieldCastChoices button[aria-pressed="true"], body.dark-mode .fi
 @media (hover: hover) {
 body.dark-mode .fieldCastChoices button:hover:not([aria-pressed="true"]), body.dark-mode .fieldSeasonChoices button:hover:not([aria-pressed="true"]) { background: #34484c; }
 }
-body.dark-mode .personaLabel, body.dark-mode .fieldSelectionCard { border-color: #4b6369; background: #213239f2; color: #eef3f1; }
+body.dark-mode .personaLabel { border-color: #4b6369; background: #2b2927; color: #f1f4f6; }
 body.dark-mode .personaStation:is(:hover, :focus-visible, [aria-expanded="true"]) .personaLabel { border-color: #d3a073; background: #31444b; }
 body.dark-mode .fieldSelectionCard p { color: #bfd0d0; }
 body.dark-mode .fieldSelectionLink { color: #aee1d1; }
 body.dark-mode .fieldSelectionClose { color: #d4e2e2; }
 
-@media (max-width: 1100px) {
-  #portfolioField { grid-template-columns: 1fr; gap: 4px; padding: 14px 4vw 30px; }
-  .fieldIntro { padding: 18px 2vw 24px; }
-}
+/* The toolbar sits in the map's empty sky instead of a row of its own, right of the season pair. */
+@media (min-width: 900px) { .fieldToolbar { position: absolute; top: 12px; left: 120px; right: 12px; z-index: 31; padding: 0; } }
 @media (max-width: 899px) {
-  .fieldScene { padding: 0 14px; }
   .fieldWorld { display: grid; grid-template-columns: minmax(0, 1fr); align-content: end; gap: 8px; aspect-ratio: auto; min-height: 540px; padding: 245px 14px 14px; background-size: 100% auto; background-position: center top; }
   .personaStation { position: relative; left: auto; top: auto; transform: none; width: 100%; min-height: 92px; display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: 1fr 1fr; column-gap: 8px; padding: 6px 10px; border: 1px solid #c5d1ce; border-radius: 11px; background: #fbfcf9f2; text-align: left; cursor: pointer; touch-action: auto; }
   .personaStation::before { display: none; }
   .personaStill { width: 64px; height: 80px; grid-row: 1 / 3; }
   .personaAnimated { display: none !important; }
   .personaLabel { max-width: none; align-self: end; padding: 0; border: 0; background: none; box-shadow: none; font-size: 15px; white-space: normal; }
-  .personaDescription { position: static; width: auto; height: auto; clip-path: none; overflow: visible; align-self: start; color: #607171; font-size: 12px; white-space: normal; }
+  .personaDescription { position: static; width: auto; height: auto; clip-path: none; overflow: visible; align-self: start; color: var(--lab-muted); font-size: 12px; white-space: normal; }
   .fieldSelectionCard { position: relative; top: auto; right: auto; width: 100%; margin-top: 10px; }
-  body.dark-mode .personaStation { border-color: #405961; background: #243740ef; }
-  body.dark-mode .personaDescription { color: #b8c8c9; }
+  body.dark-mode .personaStation { border-color: #405961; background: #2b2927; }
+  body.dark-mode .personaLabel { background: none; }
+  body.dark-mode .personaDescription { color: #f1f4f6; }
 }
 @media (max-width: 560px) {
   body.fieldSelectionOpen .findAskLauncher { display: none; }
-  #heroSection { padding-top: 85px; }
-  .fieldIntro { padding: 20px 6vw; }
-  .fieldToolbar { padding-left: 0; padding-right: 0; gap: 8px; }
-  .fieldToolbarTitle { font-size: 16px; }
-  .fieldToolbar { flex-wrap: wrap; }
+  .fieldToolbar { flex-wrap: wrap; padding-left: 0; padding-right: 0; gap: 8px; }
   .fieldToolbarControls { width: 100%; justify-content: flex-start; }
-  .fieldCastChoices button, .fieldSeasonChoices button { min-width: 66px; min-height: 36px; padding: 4px 8px; }
   .fieldWorld { min-height: 510px; padding-top: min(57vw, 225px); padding-bottom: 100px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -110,3 +118,9 @@ body.dark-mode .fieldSelectionClose { color: #d4e2e2; }
 .personaDest { margin-left: .35em; font-weight: 500; }
 .fieldSelectionStatus { margin: 6px 0 0; font-size: 13px; color: var(--color-muted); }
 .fieldSelectionStatus[hidden] { display: none; }
+
+/* The log under the field: a tinted, offset underline that takes the link colour on hover. */
+.logList { --log-mono: var(--font-data); }
+.logEntry a, .logMore { text-decoration-color: var(--lab-line-strong); text-underline-offset: 3px; }
+@media (max-width: 767px) { .logEntry a, .logMore { display: inline-flex; align-items: center; min-height: 44px; } }
+@media (hover: hover) { :is(.logEntry a, .logMore):hover { text-decoration-color: currentColor; } }
