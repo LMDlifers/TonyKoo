@@ -52,7 +52,7 @@ html:not(.story) #review { display: none; } /* the review is already on the page
 .foot { margin-top: 1.6rem; color: var(--mute); font-size: .95rem; text-align: center; }
 
 /* Names in ruled cells. */
-.places { margin-top: 2rem; display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); font-size: 1.05rem; letter-spacing: -.01em; }
+.places { margin-top: 2rem; display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--line); font-size: 1.05rem; letter-spacing: -.01em; }
 .places li { padding: 1.5rem 1rem; text-align: center; display: grid; place-items: center; }
 .places li + li { border-left: 1px solid var(--line); }
 
@@ -145,7 +145,8 @@ figure svg text { font: 400 max(17px, 27px - .7vw) var(--font-body); fill: var(-
     .stage { --h0: 27.4rem; }
     .say { padding-top: calc(68px + 1.8rem); }
     .places { grid-template-columns: 1fr 1fr; }
-    .places li:nth-child(3) { border-left: 0; }
+    .places li:nth-child(odd) { border-left: 0; }
+    .places li:last-child { grid-column: 1 / -1; }
     .places li:nth-child(n + 3) { border-top: 1px solid var(--line); }
     .job { grid-template-columns: minmax(0, 1fr); }
     .flow { grid-template-columns: 1fr; gap: 1.7rem; }

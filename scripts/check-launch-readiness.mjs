@@ -90,7 +90,12 @@ for (const [name, page] of [["index.html", html], ["about.html", about]]) {
   assert.doesNotMatch(page, /capstone/i, `${name}: the healthcare project is an internship project`);
 }
 assert.match(html, /<li>Symphony Digital Assets<\/li><li>National Cancer Centre Singapore<\/li>/);
-assert.doesNotMatch(about, /Honours with Merit/, "the résumé leaves the degree class out");
+assert.match(about, /<li>Grade:<b> Honours \(Distinction\)<\/b><\/li>/);
+assert.doesNotMatch(about, /Honours with Merit/);
+for (const path of ["reports/agentic-healthcare-analytics.html", "reports/human-in-the-loop-ai-sensitive-data.html", "data/guide-sources.mjs"]) {
+  assert.ok(!/capstone/i.test(read(path)), `${path} calls the healthcare work a project, as the homepage does`);
+}
+assert.match(html, /on Bloomberg and Reuters \(LSEG\) data\./);
 assert.match(about, /using Bloomberg and Reuters \(LSEG\) API integrations/);
 assert.match(about, /Financial Analytics, Bloomberg, Reuters \(LSEG\), ICE<\/p>/);
 const resume = (path) => fs.readFileSync(new URL(`../${path}`, import.meta.url));

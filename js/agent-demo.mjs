@@ -158,7 +158,7 @@ function fit() {
     if (here) {
       scrollBy({ top: here.el.getBoundingClientRect().top - here.top, behavior: 'instant' });
       // On a phone turned sideways the same place can be off the screen.
-      if (here.top > innerHeight / 2) here.el.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      if (here.top + here.el.offsetHeight / 2 > innerHeight) here.el.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     } else if (reading && unit) scrollTo({ top: place(old ? at : step + .3), behavior: 'instant' });
     else if (reading) $('demo').scrollIntoView({ block: 'center', behavior: 'instant' });
     at = null;
