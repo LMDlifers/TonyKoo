@@ -97,7 +97,7 @@ const clamp = (x) => Math.min(1, Math.max(0, x));
 function spot() {
   if (story.getBoundingClientRect().bottom >= innerHeight / 2) return null;
   const hit = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
-  const el = hit?.closest('main > :not(.hero), .end') ? hit.closest(':not(button, span)') : story.nextElementSibling; // the race's button and note can go
+  const el = hit?.closest('main > :not(.hero), .end') ? hit.closest(':not(button, span, svg *)') : story.nextElementSibling; // the race's button and note can go; a chart is one thing
   return { el, top: el.getBoundingClientRect().top };
 }
 
@@ -158,7 +158,8 @@ function fit() {
     if (here) {
       scrollBy({ top: here.el.getBoundingClientRect().top - here.top, behavior: 'instant' });
       // On a phone turned sideways the same place can be off the screen.
-      if (here.top + here.el.offsetHeight / 2 > innerHeight) here.el.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      const { height: tall } = here.el.getBoundingClientRect();
+      if (here.top + Math.min(tall, innerHeight) / 2 > innerHeight) here.el.scrollIntoView({ block: 'nearest', behavior: 'instant' });
     } else if (reading && unit) scrollTo({ top: place(old ? at : step + .3), behavior: 'instant' });
     else if (reading) $('demo').scrollIntoView({ block: 'center', behavior: 'instant' });
     at = null;

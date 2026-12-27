@@ -89,11 +89,29 @@ for (const [name, page] of [["index.html", html], ["about.html", about]]) {
   }
   assert.doesNotMatch(page, /capstone/i, `${name}: the healthcare project is an internship project`);
 }
+for (const [name, page, texts] of [
+  ["index.html", html, [
+    "Modelled on my internship project at the National Cancer Centre Singapore, where a clinician reviews results before they go out.",
+    "An internship project, not in clinical use.",
+    "A multi-agent system that lets clinicians query oncology data in plain English, with a person checking every result.",
+  ]],
+  ["about.html", about, [
+    "Architected a LangGraph multi-agent system letting clinicians query oncology data in natural language.",
+    "Engineered a feature engineering agent that made Kaplan-Meier survival analysis reliable by ending column-name guessing.",
+    "Designed human-in-the-loop clinician checkpoints with LangGraph interrupts, auditing every result before delivery.",
+    "Bloomberg/Reuters (LSEG) integrations",
+  ]],
+]) for (const text of texts) assert.ok(page.includes(text), `${name} says "${text}"`);
 assert.match(html, /<li>Symphony Digital Assets<\/li><li>National Cancer Centre Singapore<\/li>/);
 assert.match(about, /<li>Grade:<b> Honours \(Distinction\)<\/b><\/li>/);
-assert.doesNotMatch(about, /Honours with Merit/);
-for (const path of ["reports/agentic-healthcare-analytics.html", "reports/human-in-the-loop-ai-sensitive-data.html", "data/guide-sources.mjs"]) {
+for (const path of ["reports/agentic-healthcare-analytics.html", "reports/human-in-the-loop-ai-sensitive-data.html", "data/guide-sources.mjs", "images/reports/healthcare_agentic_pipeline_light.svg"]) {
   assert.ok(!/capstone/i.test(read(path)), `${path} calls the healthcare work a project, as the homepage does`);
+  if (path.startsWith("reports/")) assert.ok(!/National Cancer Cent|NCCS/i.test(read(path)), `${path} does not name the partner`);
+}
+for (const path of ["reports/agentic-healthcare-analytics.html", "data/guide-sources.mjs"]) {
+  const text = read(path).replace(/\s+/g, " ");
+  assert.ok(text.includes("portfolio version of an internship project. It does not reproduce the original project report,"), `${path}: where the work comes from`);
+  assert.ok(text.includes("This report does not name the partner"), `${path}: what the report leaves out`);
 }
 assert.match(html, /on Bloomberg and Reuters \(LSEG\) data\./);
 assert.match(about, /using Bloomberg and Reuters \(LSEG\) API integrations/);

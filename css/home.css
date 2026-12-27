@@ -55,6 +55,16 @@ html:not(.story) #review { display: none; } /* the review is already on the page
 .places { margin-top: 2rem; display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--line); font-size: 1.05rem; letter-spacing: -.01em; }
 .places li { padding: 1.5rem 1rem; text-align: center; display: grid; place-items: center; }
 .places li + li { border-left: 1px solid var(--line); }
+@media (max-width: 47.5em) { /* 760px; em, so larger text gets two columns sooner */
+    .places { grid-template-columns: 1fr 1fr; }
+    .places li:nth-child(odd) { border-left: 0; }
+    .places li:last-child { grid-column: 1 / -1; }
+    .places li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 19em) { /* a phone with large text: one name to a row */
+    .places { grid-template-columns: 1fr; }
+    .places li + li { border-left: 0; border-top: 1px solid var(--line); }
+}
 
 /* Two results side by side. */
 .res { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 1rem; }
@@ -144,10 +154,6 @@ figure svg text { font: 400 max(17px, 27px - .7vw) var(--font-body); fill: var(-
     .br { display: none; }
     .stage { --h0: 27.4rem; }
     .say { padding-top: calc(68px + 1.8rem); }
-    .places { grid-template-columns: 1fr 1fr; }
-    .places li:nth-child(odd) { border-left: 0; }
-    .places li:last-child { grid-column: 1 / -1; }
-    .places li:nth-child(n + 3) { border-top: 1px solid var(--line); }
     .job { grid-template-columns: minmax(0, 1fr); }
     .flow { grid-template-columns: 1fr; gap: 1.7rem; }
     .flow li:not(:last-child)::after { content: "↓"; right: auto; left: 1.1rem; bottom: -1.6rem; }

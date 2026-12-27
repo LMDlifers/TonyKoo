@@ -270,6 +270,14 @@ const checks = {
       if (width === 320) assert.deepEqual([r.sql.scrolls, r.sql.overflow, r.sql.tab], [true, "auto", 0], "at 320 the SQL scrolls in its own box, which the keyboard reaches");
       const max = { 390: 9500, 1440: 7000 }[width];
       if (max) assert.ok(r.tall <= max, `the page is ${r.tall}px tall at ${width}; budget ${max}`);
+      const strip = () => p.evaluate(() => { const ul = document.querySelector(".places"); return { tops: [...ul.children].map((li) => Math.round(li.getBoundingClientRect().top)), last: ul.lastElementChild.offsetWidth, inner: ul.clientWidth, spills: ul.scrollWidth > ul.clientWidth }; });
+      const names = await strip();
+      if (width === 1440) assert.deepEqual([names.tops.length, new Set(names.tops).size], [5, 1], "the five names are one row at 1440");
+      if (width === 390) assert.equal(names.last, names.inner, "the last name spans the strip at 390");
+      const cdp = await p.context().newCDPSession(p);
+      await cdp.send("Page.setFontSizes", { fontSizes: { standard: 32, fixed: 26 } }); // the browser's own text size at 200%
+      await p.waitForTimeout(200);
+      assert.equal((await strip()).spills, false, `the names stay inside their strip at ${width} with 200% text`);
     }));
   },
 
@@ -573,6 +581,24 @@ const checks = {
         assert.ok(seen, `someone reading Experience ${name} still sees it at ${w}x${h}`);
       }
     }
+    // A chart has no offsetHeight, and a whole section can be what is at mid-screen, between its blocks.
+    const turned = await open({ width: 390, height: 844, isMobile: true, hasTouch: true });
+    const chart = turned.locator("#portfolio svg").first();
+    await chart.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await still(turned);
+    await turned.setViewportSize({ width: 844, height: 390 });
+    await turned.waitForTimeout(400);
+    const middle = await chart.evaluate((el) => { const b = el.getBoundingClientRect(); return Math.round(b.top + b.height / 2); });
+    assert.ok(middle > 0 && middle < 390, `someone reading the chart on a phone still sees it when they turn it (its middle is at ${middle} of 390)`);
+    const between = await open({ motion: true });
+    const work = () => between.evaluate(() => document.getElementById("portfolio").getBoundingClientRect().top);
+    await between.evaluate(() => scrollBy({ top: document.getElementById("portfolio").getBoundingClientRect().top + 40 - innerHeight / 2, behavior: "instant" }));
+    await still(between);
+    const was = await work();
+    await between.setViewportSize({ width: 1430, height: 900 });
+    await between.waitForTimeout(400);
+    const jumped = Math.round((await work()) - was);
+    assert.ok(Math.abs(jumped) <= 2, `the page stays put between two sections when the window gets 10px narrower (moved ${jumped}px)`);
     // From the opening, the stacked page starts paused, like any other stacked page.
     const opening = await open({ motion: true });
     await still(opening);
