@@ -30,7 +30,7 @@ Static HTML, CSS and JavaScript, served by GitHub Pages with no build step.
 | `css/base.css` | Colours, type and shared parts for the homepage, about and field pages |
 | `css/site-theme.css` | The same for every other page |
 | `js/` | Page scripts |
-| `data/agent-demo.mjs` | The demo's numbers and SQL, written by `scripts/build-demo-data.py` |
+| `data/agent-demo.mjs` | The demo's numbers, written by `scripts/build-demo-data.py` |
 | `scripts/` | The checks, and the scripts that build data and art |
 | `tests/` | Unit tests |
 | `files/` | The résumé |
