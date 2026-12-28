@@ -7,11 +7,10 @@ import { demo } from '../data/agent-demo.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 
 test('demo numbers are the ones on the page', () => {
-  assert.equal(demo.total, 412);
-  assert.deepEqual(demo.open, { total: 57, South: 37 });
-  assert.deepEqual(demo.first.days, { North: 35, East: 43, South: 30, West: 37 });
-  assert.deepEqual(demo.rerun.days, { North: 36, East: 49, South: 54, West: 41 });
-  for (const run of [demo.first, demo.rerun]) assert.ok(run.sql.includes(run.mark));
+  assert.deepEqual(demo, {
+    small: { tasks: 20, old: 14, new: 17, oldPct: 70, newPct: 85, diff: 15, low: -6, high: 36 },
+    full: { tasks: 200, old: 158, new: 142, oldPct: 79, newPct: 71, diff: -8, low: -14, high: -2 },
+  });
 });
 
 test('the committed file matches a fresh run', () => {

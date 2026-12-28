@@ -91,7 +91,7 @@ for (const [name, page] of [["index.html", html], ["about.html", about]]) {
 }
 for (const [name, page, texts] of [
   ["index.html", html, [
-    "Modelled on my internship project at the National Cancer Centre Singapore, where a clinician reviews results before they go out.",
+    "Made-up numbers that show how I test a change to an agent.",
     "An internship project, not in clinical use.",
     "A multi-agent system that lets clinicians query oncology data in plain English, with a person checking every result.",
   ]],

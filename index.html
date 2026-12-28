@@ -62,7 +62,7 @@
   </header>
   <main id="main">
     <div class="hero" id="story">
-      <!-- The demo's paused state, which is also what shows without JavaScript. Its numbers and SQL come from
+      <!-- The demo's paused state, which is also what shows without JavaScript. Its numbers come from
            data/agent-demo.mjs; scripts/check-home.mjs compares them. -->
       <div class="stage told now4 stopped" id="stage">
         <div class="photo"><picture><source media="(max-width: 1000px)" srcset="images/portfolio/portrait-1600.webp"><img src="images/portfolio/portrait-2600.webp" width="2600" height="2357" alt="Tony Koo in a black coat, smiling, under a wide pale sky"></picture><picture><source media="(max-width: 1000px)" srcset="images/portfolio/portrait-1600.webp"><img src="images/portfolio/portrait-2600.webp" width="2600" height="2357" alt=""></picture></div>
@@ -74,38 +74,37 @@
         </div>
         <div class="act w">
           <ol class="beats" id="beats">
-            <li class="past"><h2>It reads the question</h2><p>This is a replay on made-up data. No model is called.</p></li>
-            <li class="past"><h2>It writes its own query</h2><p>One line of it leaves some patients out.</p></li>
-            <li class="past"><h2>It gets an answer</h2><p>412 referrals, four clinics. South looks fastest, at 30 days.</p></li>
+            <li class="past"><h2>It takes on a real question</h2><p>An agent was changed. Is it better now? This is a replay on made-up data, and no model is called.</p></li>
+            <li class="past"><h2>It runs both versions</h2><p>Same tasks, same checks for both.</p></li>
+            <li class="past"><h2>The new one looks better</h2><p>It passes 17 of 20 tasks. The old one passed 14.</p></li>
             <li class="on" aria-current="step"><h2>Then it stops, and asks you</h2><p>The picture stays grey until somebody checks the answer.</p></li>
-            <li><h2>Checked, the answer flips</h2><p>Count everyone and South goes from fastest to slowest.</p></li>
+            <li><h2>Checked, the answer flips</h2><p>On 200 tasks the new version is worse.</p></li>
           </ol>
           <div class="demo" id="demo">
-            <div class="ask"><b>Which clinic treats patients fastest after a referral?</b><span>Replay on made-up data. No model is called.</span></div>
+            <div class="ask"><b>Is the new version of the agent better than the old one?</b><span>Replay on made-up data. No model is called.</span></div>
             <div class="part p1 on"><div><div>
-              <p class="cap" id="query">Query</p>
-              <pre class="sql" id="sql" tabindex="0" role="region" aria-labelledby="query">SELECT clinic,
-  round(avg(treated_day - referred_day)) AS days
-FROM referrals
-<mark>WHERE treated_day IS NOT NULL</mark>
-GROUP BY clinic;</pre>
-            </div></div></div>
-            <div class="part p2 on"><div><div>
-              <p class="cap">Average days waited, by clinic</p>
-              <div class="bars" id="bars">
-                <div data-k="North"><span>North</span><span><i style="--v: 35"></i></span><span class="v">35 days</span></div>
-                <div data-k="East"><span>East</span><span><i style="--v: 43"></i></span><span class="v">43 days</span></div>
-                <div data-k="South" class="hot"><span>South</span><span><i style="--v: 30"></i></span><span class="v">30 days</span></div>
-                <div data-k="West"><span>West</span><span><i style="--v: 37"></i></span><span class="v">37 days</span></div>
+              <p class="cap">Evaluation run</p>
+              <div class="runs" id="run">
+                <div><b>Old agent</b><span>Fixes the same <span class="n">20</span> bugs</span><span>Done</span></div>
+                <div><b>New agent</b><span>Fixes the same <span class="n">20</span> bugs</span><span>Done</span></div>
+                <div><b>Checker</b><span>Runs hidden tests on every fix</span><span id="checker">Done</span></div>
               </div>
             </div></div></div>
-            <div class="part p3 on"><div><div class="gate" id="gate"><p id="msg" aria-live="polite" tabindex="-1"><b>Check this first.</b> I left out 57 patients who are still waiting, and 37 of them are at South.</p><div class="btns" id="btns"></div></div></div></div>
+            <div class="part p2 on"><div><div>
+              <p class="cap" id="tasks">Tasks passed, 20 tasks</p>
+              <div class="bars" id="bars">
+                <div data-k="new" class="hot"><span>New agent</span><span><i style="--v: 85"></i></span><span class="v">85%</span></div>
+                <div data-k="old"><span>Old agent</span><span><i style="--v: 70"></i></span><span class="v">70%</span></div>
+              </div>
+              <p class="cap diff" id="diff">Difference +15 points, likely range −6 to +36</p>
+            </div></div></div>
+            <div class="part p3 on"><div><div class="gate" id="gate"><p id="msg" aria-live="polite" tabindex="-1"><b>Check this first.</b> The range includes zero, so 20 tasks cannot tell. Ship the new one?</p><div class="btns" id="btns"></div></div></div></div>
           </div>
         </div>
       </div>
     </div>
     <div class="w">
-      <p class="foot">Modelled on my internship project at the National Cancer Centre Singapore, where a clinician reviews results before they go out. <a href="#p1">How it works</a></p>
+      <p class="foot">Made-up numbers that show how I test a change to an agent.</p>
       <ul class="places" aria-label="Where I have worked and studied"><li>Symphony Digital Assets</li><li>National Cancer Centre Singapore</li><li>SKEZI, Paris</li><li>Tradition Energy</li><li>National University of Singapore</li></ul>
     </div>
 

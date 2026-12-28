@@ -310,14 +310,16 @@ try {
       return {
         karla: all.filter((el) => /Karla/i.test(fam(el))).map((el) => el.tagName + "." + el.className).slice(0, 5),
         body: [document.body, ...document.querySelectorAll("h1, main h2:not(#fieldHeading), .nav a, .btn, main p")].map(fam),
-        data: [...document.querySelectorAll("#sql, .logEntry time")].map(fam),
+        data: [...document.querySelectorAll(".logEntry time")].map(fam),
+        figures: [...document.querySelectorAll("#bars .v")].map((el) => getComputedStyle(el).fontVariantNumeric),
         pixelSizes: pixel.map((el) => [el.className, parseFloat(getComputedStyle(el).fontSize)]),
       };
     });
     assert.deepEqual(faces.karla, [], `no Karla on ${path}`);
     for (const f of faces.body) assert.match(f, /^"?Host Grotesk/, `headings, text, nav and buttons are Host Grotesk on ${path}`);
-    for (const f of faces.data) assert.match(f, /mono/i, `SQL and dates are mono on ${path}`);
-    if (path !== "/about.html") assert.ok(faces.data.length > 0, `${path} has data text`);
+    for (const f of faces.data) assert.match(f, /mono/i, `dates are mono on ${path}`);
+    if (path === "/field.html") assert.ok(faces.data.length > 0, `${path} has data text`);
+    if (path === "/") assert.deepEqual(faces.figures, ["tabular-nums", "tabular-nums"], "the demo's figures line up");
     assert.equal(faces.pixelSizes.length > 0, path === "/field.html", `pixel type is only in the field (${path})`);
     for (const [cls, size] of faces.pixelSizes) assert.ok(size >= 16 && size % 8 === 0, `pixel type ${cls} at ${size}px`);
     await p.close();
